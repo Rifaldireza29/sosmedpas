@@ -110,18 +110,25 @@ label[data-baseweb="radio"] > div:first-child { display:none; }
 .dt b { display:block; font-size:1.2rem; line-height:1.1; } .dt span { font-size:.7rem; font-weight:600; }
 .grow { flex:1; min-width:0; }
 
+[class*="st-key-act_"] [data-testid="stPopover"] button { color:#E11D48; }
+[data-testid="stButtonGroup"] { width:100%; }
+[data-testid="stButtonGroup"] button { border-radius:999px; font-weight:600; }
+
 /* menu bawah: hanya di HP */
 .st-key-botnav { display:none; }
 @media (max-width:768px) {
+  html { font-size:17px; }
+  .stButton > button, .stLinkButton > a { min-height:48px; }
   [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"] { display:none !important; }
-  .block-container { padding:.6rem .6rem 6.5rem !important; }
+  .block-container { padding:.6rem .6rem 7.5rem !important; }
   .hero { padding:18px 18px; } .hero h1 { font-size:1.4rem !important; }
   .st-key-botnav { display:block; position:fixed; left:0; right:0; bottom:0; z-index:999; background:#fff;
     border-top:2px solid var(--ln); padding:6px 4px calc(6px + env(safe-area-inset-bottom));
     box-shadow:0 -10px 26px -14px rgba(30,41,90,.35); overflow-x:auto; }
-  .st-key-botnav div[role="radiogroup"] { flex-wrap:nowrap !important; gap:2px !important; justify-content:space-between; }
-  .st-key-botnav label[data-baseweb="radio"] { flex:1 0 auto; min-width:58px; justify-content:center; padding:6px 4px; border-radius:14px; margin:0; }
-  .st-key-botnav label p { display:flex; flex-direction:column; align-items:center; gap:2px; font-size:.62rem; font-weight:600; color:var(--mu); margin:0; }
+  .st-key-botnav div[role="radiogroup"] { flex-wrap:nowrap !important; gap:4px !important; width:100%; }
+  .st-key-botnav label[data-baseweb="radio"] { flex:1 1 0; min-width:0; justify-content:center; padding:8px 2px; border-radius:16px; margin:0; }
+  .st-key-botnav [data-testid="stIconMaterial"] { font-size:1.7rem !important; }
+  .st-key-botnav label p { display:flex; flex-direction:column; align-items:center; gap:3px; font-size:.74rem; font-weight:600; color:var(--mu); margin:0; line-height:1.1; }
   .st-key-botnav label:has(input:checked) { background:#EEF1FF; }
   .st-key-botnav label:has(input:checked) p { color:var(--a1); }
   /* baris tombol tetap rapi di HP */
@@ -420,10 +427,10 @@ def content_card(r: pd.Series) -> None:
         a.selectbox("Status", STATUSES, index=STATUSES.index(r["Status"]) if r["Status"] in STATUSES else 0,
                     key=skey, on_change=on_status_change, args=(rid, skey), label_visibility="collapsed")
         if valid_url(r["Link Google Drive"]):
-            b.link_button(":material/folder_open: Drive", r["Link Google Drive"], use_container_width=True)
+            b.link_button(":material/folder_open: Drive", r["Link Google Drive"], type="primary", use_container_width=True)
         if c.button(":material/edit: Edit", key=f"edit_{rid}", use_container_width=True):
             edit_dialog(rid)
-        with d.popover(":material/delete:", use_container_width=True):
+        with d.popover(":material/delete: Hapus", use_container_width=True):
             st.caption("Hapus konten ini?")
             if st.button("Ya, hapus", key=f"del_{rid}", type="primary"):
                 if safe(lambda: CONTENT.delete(rid), "Konten dihapus"):
@@ -710,10 +717,16 @@ def page_dashboard() -> None:
 
 
 # ───────────────────────── Navigasi ─────────────────────────
-SHORT = {
-    M_DASH: ":material/dashboard: Home", M_PAS: ":material/list_alt: PAS", M_PTD: ":material/list_alt: PTD",
-    M_ADD: ":material/add_circle: Tambah", M_REQ: ":material/inbox: Request", M_APP_PAS: ":material/task_alt: App PAS",
-    M_APP_PTD: ":material/task_alt: App PTD", M_NOTIF: ":material/notifications: Notif", M_WA: ":material/chat: WA",
+GROUPS = [  # (nama, ikon, halaman di dalamnya)
+    ("Dashboard", "dashboard", [M_DASH]),
+    ("Konten", "list_alt", [M_PAS, M_PTD]),
+    ("Tambah", "add_circle", [M_ADD, M_REQ]),
+    ("Approval", "task_alt", [M_APP_PAS, M_APP_PTD]),
+    ("Notif", "notifications", [M_NOTIF, M_WA]),
+]
+SUBLABEL = {
+    M_DASH: "Dashboard", M_PAS: "PAS", M_PTD: "PTD", M_ADD: "Tambah Konten", M_REQ: "Request Konten",
+    M_APP_PAS: "Approval PAS", M_APP_PTD: "Approval PTD", M_NOTIF: "Notifikasi & Riwayat", M_WA: "WhatsApp Reminder",
 }
 PAGES = {
     M_DASH: page_dashboard,
@@ -721,9 +734,17 @@ PAGES = {
     M_APP_PAS: lambda: page_approval("PAS"), M_APP_PTD: lambda: page_approval("PTD"),
     M_NOTIF: page_notif, M_WA: page_wa,
 }
-OPTS = ROLE_MENUS.get(USER, FULL)
-if st.session_state.get("nav_side") not in OPTS:
-    st.session_state["nav_side"] = st.session_state["nav_bot"] = OPTS[0]
+allowed = set(ROLE_MENUS.get(USER, FULL))  # sesuai hak akses user
+NAV = {g: [m for m in pages if m in allowed] for g, _, pages in GROUPS}
+NAV = {g: pages for g, pages in NAV.items() if pages}
+GICON = {g: icon for g, icon, _ in GROUPS}
+GROUP_NAMES = list(NAV)
+if st.session_state.get("nav_side") not in NAV:
+    st.session_state["nav_side"] = st.session_state["nav_bot"] = GROUP_NAMES[0]
+
+
+def glabel(g: str) -> str:
+    return f":material/{GICON[g]}: {g}"
 
 
 def sync_nav(src: str, dst: str) -> None:
@@ -733,14 +754,23 @@ def sync_nav(src: str, dst: str) -> None:
 with st.sidebar:  # desktop: menu samping
     st.markdown("### :material/calendar_month: Sosmed Planner")
     st.caption(f":material/person: Masuk sebagai **{USER}**")
-    st.radio("Menu", OPTS, key="nav_side", on_change=sync_nav, args=("nav_side", "nav_bot"), label_visibility="collapsed")
+    st.radio("Menu", GROUP_NAMES, key="nav_side", format_func=glabel, on_change=sync_nav,
+             args=("nav_side", "nav_bot"), label_visibility="collapsed")
     st.divider()
     if st.button(":material/logout: Keluar", use_container_width=True):
         st.session_state.clear()
         st.rerun()
 
 with st.container(key="botnav"):  # HP: menu bawah (disembunyikan di desktop lewat CSS)
-    st.radio("Menu", OPTS, key="nav_bot", format_func=SHORT.get, horizontal=True,
+    st.radio("Menu", GROUP_NAMES, key="nav_bot", format_func=glabel, horizontal=True,
              on_change=sync_nav, args=("nav_bot", "nav_side"), label_visibility="collapsed")
 
-PAGES[st.session_state["nav_side"]]()
+group = st.session_state["nav_side"]
+pages = NAV[group]
+if len(pages) > 1:  # grup berisi 2 halaman -> pilihan muncul di atas halaman
+    pick = st.segmented_control("Halaman", pages, default=pages[0], key=f"sub_{group}",
+                                format_func=SUBLABEL.get, label_visibility="collapsed")
+    page = pick or pages[0]
+else:
+    page = pages[0]
+PAGES[page]()
