@@ -68,9 +68,16 @@ h1 { font-weight:800 !important; letter-spacing:-.02em; }
 
 /* menu samping (desktop) */
 .st-key-sidenav button { justify-content:flex-start !important; border:0 !important; background:transparent !important;
-  color:#475569 !important; min-height:46px; box-shadow:none !important; }
+  color:#475569 !important; min-height:58px; border-radius:16px !important; padding:0 18px !important; box-shadow:none !important; }
 .st-key-sidenav button[kind="primary"], .st-key-sidenav button[data-testid="stBaseButton-primary"] {
   background:#EEF1FF !important; color:var(--a1) !important; font-weight:700; }
+.st-key-sidenav button > div { justify-content:flex-start !important; width:100%; }
+.st-key-sidenav button p { display:flex; align-items:center; gap:14px; font-size:1.12rem; font-weight:600; margin:0; }
+.st-key-sidenav [data-testid="stIconMaterial"] { font-size:1.6rem !important; }
+.st-key-sidenav .stButton { margin-bottom:4px; }
+@media (min-width:769px) { section[data-testid="stSidebar"] { width:300px !important; min-width:300px !important; } }
+[data-testid="stSidebar"] h3 { font-size:1.45rem; font-weight:800; margin-bottom:2px; }
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] { font-size:.92rem; margin-bottom:12px; }
 
 /* hero */
 .hero { position:relative; overflow:hidden; background:linear-gradient(135deg,var(--a1),var(--a2)); color:#fff;
