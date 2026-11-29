@@ -48,14 +48,14 @@ REVIEWERS = {"SURYA", "SANI", "REZA", "GILANG"}  # boleh ubah status request
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
-:root { --a1:#6366F1; --a2:#8B5CF6; --sf:#131A2E; --ln:#243050; --mu:#94A3C4; --r:22px; }
+:root { --a1:#6366F1; --a2:#8B5CF6; --sf:#FFFFFF; --ln:#DDE3F0; --mu:#64748B; --r:22px; }
 html, body, [class*="css"], .stMarkdown { font-family: 'Plus Jakarta Sans', sans-serif; }
-.stApp { background: #0A0F1E; }
+.stApp { background: #F4F6FB; }
 .block-container { max-width: 1100px; padding: 1.2rem 1rem 4rem; }
 h1 { font-size: 1.7rem !important; font-weight: 700 !important; letter-spacing: -.02em; }
 [data-testid="stVerticalBlockBorderWrapper"] { border-radius: var(--r) !important; background: var(--sf);
   border: 2px solid var(--ln) !important; border-left: 5px solid var(--a1) !important; }
-[data-testid="stSidebar"] { background: #0E1428; border-right: 2px solid var(--ln); }
+[data-testid="stSidebar"] { background: #FFFFFF; border-right: 2px solid var(--ln); }
 .stButton > button, .stLinkButton > a { border-radius: 14px; font-weight: 600; min-height: 42px; border: 1.5px solid var(--ln); }
 .stButton > button[kind="primary"], .stFormSubmitButton > button[kind="primary"] { background: var(--a1); border-color: var(--a1); }
 [data-baseweb="select"] > div, [data-baseweb="input"], [data-baseweb="textarea"] { border-radius: 14px !important; }
@@ -71,9 +71,9 @@ h1 { font-size: 1.7rem !important; font-weight: 700 !important; letter-spacing: 
 .ico { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round;
   stroke-linejoin:round; vertical-align:-3px; margin-right:6px; }
 .badge { display:inline-block; padding:2px 11px; border-radius:999px; font-size:.74rem; font-weight:600; margin:0 6px 4px 0; }
-.gray{background:#1E293B;color:#CBD5E1}.blue{background:#1E3A8A66;color:#93C5FD}
-.green{background:#14532D77;color:#86EFAC}.amber{background:#78350F77;color:#FCD34D}
-.red{background:#7F1D1D77;color:#FCA5A5}.violet{background:#4C1D9577;color:#C4B5FD}
+.gray{background:#F1F5F9;color:#475569}.blue{background:#DBEAFE;color:#1D4ED8}
+.green{background:#DCFCE7;color:#15803D}.amber{background:#FEF3C7;color:#B45309}
+.red{background:#FEE2E2;color:#B91C1C}.violet{background:#EDE9FE;color:#6D28D9}
 @media (max-width:640px){ .block-container{padding:.8rem .6rem 4rem} h1{font-size:1.35rem !important}
   .hero{padding:16px 18px} }
 </style>
