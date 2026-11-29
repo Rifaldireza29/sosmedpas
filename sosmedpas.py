@@ -32,50 +32,104 @@ REQUEST_COLS = ["ID", "Kategori", "Judul Request", "Platform", "Tipe Konten", "P
                 "Link Referensi", "Status Request", "Catatan"]
 
 # Hak akses menu per user (tidak sensitif, boleh di kode)
+M_DASH = ":material/dashboard: Dashboard"
 M_PAS, M_PTD, M_ADD, M_REQ = ":material/list_alt: Konten PAS", ":material/list_alt: Konten PTD", ":material/add_circle: Tambah Konten", ":material/inbox: Request Konten"
 M_APP_PAS, M_APP_PTD, M_NOTIF, M_WA = ":material/task_alt: Approval PAS", ":material/task_alt: Approval PTD", ":material/notifications: Notifikasi & Riwayat", ":material/chat: WhatsApp Reminder"
-FULL = [M_PAS, M_PTD, M_ADD, M_REQ, M_APP_PAS, M_APP_PTD, M_NOTIF, M_WA]
+FULL = [M_DASH, M_PAS, M_PTD, M_ADD, M_REQ, M_APP_PAS, M_APP_PTD, M_NOTIF, M_WA]
 ROLE_MENUS = {
-    "LARAS": [M_PTD, M_REQ, M_APP_PTD],
-    "FIAN": [M_PTD, M_REQ, M_APP_PTD],
-    "REZA": [M_PAS, M_PTD, M_REQ, M_APP_PAS, M_APP_PTD],
-    "GILANG": [M_PAS, M_PTD, M_REQ, M_APP_PAS, M_APP_PTD],
-    "EMMA": [M_PAS, M_REQ, M_APP_PAS],
+    "LARAS": [M_DASH, M_PTD, M_REQ, M_APP_PTD],
+    "FIAN": [M_DASH, M_PTD, M_REQ, M_APP_PTD],
+    "REZA": [M_DASH, M_PAS, M_PTD, M_REQ, M_APP_PAS, M_APP_PTD],
+    "GILANG": [M_DASH, M_PAS, M_PTD, M_REQ, M_APP_PAS, M_APP_PTD],
+    "EMMA": [M_DASH, M_PAS, M_REQ, M_APP_PAS],
 }
 REVIEWERS = {"SURYA", "SANI", "REZA", "GILANG"}  # boleh ubah status request
 
 # ───────────────────────── Tampilan (CSS) ─────────────────────────
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 :root { --a1:#6366F1; --a2:#8B5CF6; --sf:#FFFFFF; --ln:#DDE3F0; --mu:#64748B; --r:22px; }
-html, body, [class*="css"], .stMarkdown { font-family: 'Plus Jakarta Sans', sans-serif; }
-.stApp { background: #F4F6FB; }
-.block-container { max-width: 1100px; padding: 1.2rem 1rem 4rem; }
-h1 { font-size: 1.7rem !important; font-weight: 700 !important; letter-spacing: -.02em; }
-[data-testid="stVerticalBlockBorderWrapper"] { border-radius: var(--r) !important; background: var(--sf);
-  border: 2px solid var(--ln) !important; border-left: 5px solid var(--a1) !important; }
-[data-testid="stSidebar"] { background: #FFFFFF; border-right: 2px solid var(--ln); }
-.stButton > button, .stLinkButton > a { border-radius: 14px; font-weight: 600; min-height: 42px; border: 1.5px solid var(--ln); }
-.stButton > button[kind="primary"], .stFormSubmitButton > button[kind="primary"] { background: var(--a1); border-color: var(--a1); }
-[data-baseweb="select"] > div, [data-baseweb="input"], [data-baseweb="textarea"] { border-radius: 14px !important; }
-[data-testid="stExpander"] { border-radius: 16px; border: 1.5px solid var(--ln); }
-.hero { background: linear-gradient(135deg,var(--a1),var(--a2)); color:#fff; padding:20px 22px;
-  border-radius: var(--r); margin-bottom:14px; }
-.hero h1 { color:#fff; margin:0; } .hero p { margin:4px 0 0; opacity:.92; font-size:.9rem; }
-.kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin:6px 0 16px; }
-.kpi { background:var(--sf); border:2px solid var(--ln); border-left:5px solid var(--a1); border-radius:var(--r); padding:12px 16px; }
-.kpi b { display:block; font-size:1.5rem; line-height:1.2; } .kpi span { color:var(--mu); font-size:.78rem; }
-.c-title { font-weight:600; font-size:1.05rem; margin-bottom:8px; }
+html, body, [class*="css"], .stMarkdown { font-family:'Plus Jakarta Sans',sans-serif; }
+.stApp { background: radial-gradient(900px 420px at 100% -8%, #E6E4FF 0%, transparent 60%), #F4F6FB; }
+[data-testid="stToolbar"], [data-testid="stDecoration"], footer { display:none !important; }
+header[data-testid="stHeader"] { background:transparent; }
+.block-container { max-width:1100px; padding:1rem 1rem 4rem; }
+h1 { font-weight:800 !important; letter-spacing:-.02em; }
+[data-testid="stVerticalBlockBorderWrapper"] { border-radius:var(--r) !important; background:var(--sf);
+  border:2px solid var(--ln) !important; border-left:5px solid var(--a1) !important; transition:box-shadow .2s; }
+[data-testid="stVerticalBlockBorderWrapper"]:hover { box-shadow:0 14px 32px -16px rgba(79,70,229,.45); }
+[data-testid="stSidebar"] { background:#fff; border-right:2px solid var(--ln); }
+.stButton > button, .stLinkButton > a { border-radius:14px; font-weight:600; min-height:42px; border:1.5px solid var(--ln); }
+.stButton > button:hover, .stLinkButton > a:hover { border-color:var(--a1); color:var(--a1); }
+.stButton > button[kind="primary"], .stFormSubmitButton > button[kind="primary"] { background:var(--a1); border-color:var(--a1); color:#fff; }
+[data-baseweb="select"] > div, [data-baseweb="input"], [data-baseweb="textarea"] { border-radius:14px !important; background:#F4F6FB !important; }
+[data-testid="stExpander"] { border-radius:16px; border:1.5px solid var(--ln); }
+
+/* menu radio -> pil navigasi */
+label[data-baseweb="radio"] > div:first-child { display:none; }
+[data-testid="stSidebar"] label[data-baseweb="radio"] { width:100%; padding:9px 12px; border-radius:14px; margin-bottom:2px; }
+[data-testid="stSidebar"] label[data-baseweb="radio"]:has(input:checked) { background:#EEF1FF; color:var(--a1); font-weight:700; }
+
+/* hero */
+.hero { position:relative; overflow:hidden; background:linear-gradient(135deg,var(--a1),var(--a2)); color:#fff;
+  padding:22px 24px; border-radius:var(--r); margin-bottom:14px; }
+.hero::after { content:""; position:absolute; right:-40px; top:-60px; width:210px; height:210px; border-radius:50%; background:rgba(255,255,255,.14); }
+.hero h1 { color:#fff; margin:0; font-size:1.7rem !important; } .hero p { margin:4px 0 0; opacity:.92; font-size:.92rem; }
+.hero .dchip { display:inline-block; margin-top:12px; background:rgba(255,255,255,.2); padding:3px 12px; border-radius:999px; font-size:.78rem; }
+
+/* kpi */
+.kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:6px 0 16px; }
+.kpi { display:flex; gap:12px; align-items:center; background:var(--sf); border:2px solid var(--ln); border-left:5px solid var(--a1);
+  border-radius:var(--r); padding:12px 14px; }
+.kpi b { display:block; font-size:1.55rem; line-height:1.15; } .kpi span { color:var(--mu); font-size:.78rem; }
+.kt, .tile { display:flex; align-items:center; justify-content:center; flex:none; font-style:normal; }
+.kt { width:38px; height:38px; border-radius:13px; background:#EEF1FF; color:var(--a1); }
+.tile { width:42px; height:42px; border-radius:14px; background:linear-gradient(135deg,var(--a1),var(--a2)); color:#fff; }
+.kt .ico, .tile .ico { margin:0; width:19px; height:19px; }
+
+/* kartu konten */
+.ct { display:flex; gap:12px; align-items:flex-start; margin-bottom:10px; }
+.c-title { font-weight:700; font-size:1.02rem; margin-bottom:6px; line-height:1.3; }
 .c-sub { color:var(--mu); font-size:.84rem; margin-top:8px; line-height:1.9; }
-.ico { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round;
-  stroke-linejoin:round; vertical-align:-3px; margin-right:6px; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+.chip { background:#F1F4FB; color:#475569; border-radius:999px; padding:4px 12px; font-size:.78rem; font-weight:500; }
+.ico { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; vertical-align:-3px; margin-right:6px; }
 .badge { display:inline-block; padding:2px 11px; border-radius:999px; font-size:.74rem; font-weight:600; margin:0 6px 4px 0; }
 .gray{background:#F1F5F9;color:#475569}.blue{background:#DBEAFE;color:#1D4ED8}
 .green{background:#DCFCE7;color:#15803D}.amber{background:#FEF3C7;color:#B45309}
 .red{background:#FEE2E2;color:#B91C1C}.violet{background:#EDE9FE;color:#6D28D9}
-@media (max-width:640px){ .block-container{padding:.8rem .6rem 4rem} h1{font-size:1.35rem !important}
-  .hero{padding:16px 18px} }
+
+/* dashboard */
+.br { margin:12px 0; } .brh { display:flex; justify-content:space-between; font-size:.86rem; }
+.trk { height:9px; background:#EEF1F9; border-radius:99px; overflow:hidden; margin-top:6px; }
+.trk i { display:block; height:100%; background:linear-gradient(90deg,var(--a1),var(--a2)); border-radius:99px; }
+.up { display:flex; gap:12px; align-items:center; padding:10px 0; border-top:1.5px solid var(--ln); }
+.up:first-child { border-top:0; }
+.dt { width:48px; text-align:center; background:#EEF1FF; color:var(--a1); border-radius:14px; padding:6px 0; flex:none; }
+.dt b { display:block; font-size:1.2rem; line-height:1.1; } .dt span { font-size:.7rem; font-weight:600; }
+.grow { flex:1; min-width:0; }
+
+/* menu bawah: hanya di HP */
+.st-key-botnav { display:none; }
+@media (max-width:768px) {
+  [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"] { display:none !important; }
+  .block-container { padding:.6rem .6rem 6.5rem !important; }
+  .hero { padding:18px 18px; } .hero h1 { font-size:1.4rem !important; }
+  .st-key-botnav { display:block; position:fixed; left:0; right:0; bottom:0; z-index:999; background:#fff;
+    border-top:2px solid var(--ln); padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+    box-shadow:0 -10px 26px -14px rgba(30,41,90,.35); overflow-x:auto; }
+  .st-key-botnav div[role="radiogroup"] { flex-wrap:nowrap !important; gap:2px !important; justify-content:space-between; }
+  .st-key-botnav label[data-baseweb="radio"] { flex:1 0 auto; min-width:58px; justify-content:center; padding:6px 4px; border-radius:14px; margin:0; }
+  .st-key-botnav label p { display:flex; flex-direction:column; align-items:center; gap:2px; font-size:.62rem; font-weight:600; color:var(--mu); margin:0; }
+  .st-key-botnav label:has(input:checked) { background:#EEF1FF; }
+  .st-key-botnav label:has(input:checked) p { color:var(--a1); }
+  /* baris tombol tetap rapi di HP */
+  [class*="st-key-act_"] [data-testid="stHorizontalBlock"] { flex-wrap:wrap !important; gap:.5rem !important; }
+  [class*="st-key-row_"] [data-testid="stHorizontalBlock"], .st-key-filt_row [data-testid="stHorizontalBlock"] { flex-wrap:nowrap !important; gap:.5rem !important; }
+  [class*="st-key-act_"] [data-testid="stColumn"], [class*="st-key-row_"] [data-testid="stColumn"], .st-key-filt_row [data-testid="stColumn"] { min-width:0 !important; flex:1 1 0 !important; width:auto !important; }
+  [class*="st-key-act_"] [data-testid="stColumn"]:first-child { flex:1 1 100% !important; }
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -87,6 +141,9 @@ TONES = {"Draft": "gray", "Scheduled": "blue", "Posted": "green", "Pending Appro
 _ICONS = {
     "app": '<rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/>',
     "cal": '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    "check": '<path d="M20 6 9 17l-5-5"/>',
+    "list": '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+    "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     "alert": '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
 }
 
@@ -103,8 +160,11 @@ def badge(text: str) -> str:
     return f'<span class="badge {TONES.get(text, "gray")}">{esc(text)}</span>'
 
 
-def kpis(items: list[tuple[str, int]]) -> None:
-    cells = "".join(f'<div class="kpi"><b>{v}</b><span>{esc(k)}</span></div>' for k, v in items)
+def kpis(items: list[tuple]) -> None:
+    cells = ""
+    for it in items:
+        tile = f'<i class="kt">{ico(it[2])}</i>' if len(it) > 2 else ""
+        cells += f'<div class="kpi">{tile}<div><b>{it[1]}</b><span>{esc(it[0])}</span></div></div>'
     st.markdown(f'<div class="kpis">{cells}</div>', unsafe_allow_html=True)
 
 
@@ -344,14 +404,18 @@ def on_status_change(rid: str, key: str) -> None:
 def content_card(r: pd.Series) -> None:
     rid = r["ID"]
     with st.container(border=True):
-        approved = f" · oleh {esc(r['Approved By'])}" if r["Approval"] == "Approved" and r["Approved By"] != "-" else ""
+        tipe = ", ".join(r["Tipe Konten"]) or "-"
+        by = ""
+        if r["Approval"] == "Approved" and r["Approved By"] != "-":
+            by = f'<span class="chip">{ico("check")}Disetujui {esc(r["Approved By"])}</span>'
         st.markdown(
+            f'<div class="ct"><i class="tile">{ico("app")}</i><div>'
             f'<div class="c-title">{esc(r["Judul Konten"])}</div>'
-            f'{badge(r["Kategori"])}{badge(r["Status"])}{badge(r["Approval"])}'
-            f'<div class="c-sub">{ico("app")}{esc(r["Platform"])} · {esc(", ".join(r["Tipe Konten"]) or "-")}<br>'
-            f'{ico("cal")}{esc(fmt_dt(r["_dt"], r["Jadwal Upload"]))}{approved}</div>',
+            f'{badge(r["Kategori"])}{badge(r["Status"])}{badge(r["Approval"])}</div></div>'
+            f'<div class="chips"><span class="chip">{ico("cal")}{esc(fmt_dt(r["_dt"], r["Jadwal Upload"]))}</span>'
+            f'<span class="chip">{esc(r["Platform"])} · {esc(tipe)}</span>{by}</div>',
             unsafe_allow_html=True)
-        a, b, c, d = st.columns([2, 1, 1, 1])
+        a, b, c, d = st.container(key=f"act_{rid}").columns([2, 1, 1, 1])
         skey = f"status_{rid}_{r['Status']}"
         a.selectbox("Status", STATUSES, index=STATUSES.index(r["Status"]) if r["Status"] in STATUSES else 0,
                     key=skey, on_change=on_status_change, args=(rid, skey), label_visibility="collapsed")
@@ -369,8 +433,18 @@ def content_card(r: pd.Series) -> None:
                 st.code(r["Catatan"], language=None, wrap_lines=True)  # ada tombol salin
 
 
+BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
+HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
+
+
+def tgl_id() -> str:
+    d = now_wib()
+    return f"{HARI[d.weekday()]}, {d.day} {BULAN[d.month - 1]} {d.year}"
+
+
 def header(title: str, sub: str = "") -> None:
-    st.markdown(f'<div class="hero"><h1>{esc(title)}</h1><p>{esc(sub)}</p></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="hero"><h1>{esc(title)}</h1><p>{esc(sub)}</p><span class="dchip">{tgl_id()}</span></div>',
+                unsafe_allow_html=True)
 
 
 def refresh_button(key: str) -> None:
@@ -383,16 +457,17 @@ def refresh_button(key: str) -> None:
 def page_list(kat: str) -> None:
     header(f"Konten {kat}", f"Halo {USER.title()}! Kelola jadwal & status konten {kat}.")
     df = for_category(load_or_stop(CONTENT), kat)
-    kpis([("Total", len(df)), ("Draft", (df.Status == "Draft").sum()),
-          ("Terjadwal", (df.Status == "Scheduled").sum()), ("Posted", (df.Status == "Posted").sum())])
+    kpis([("Total", len(df), "list"), ("Draft", (df.Status == "Draft").sum(), "cal"),
+          ("Terjadwal", (df.Status == "Scheduled").sum(), "clock"), ("Posted", (df.Status == "Posted").sum(), "check")])
     if df.empty:
         st.info("Belum ada konten. Tambahkan lewat menu **Tambah Konten**.")
         return
-    c1, c2, c3, c4 = st.columns([2, 1, 1, 1])
+    c1, c2 = st.container(key="filt_row").columns([3, 2])
     q = c1.text_input("Cari judul", placeholder="Cari judul konten…", label_visibility="collapsed", key=f"q_{kat}")
-    fs = c2.selectbox("Status", ["Semua"] + STATUSES, key=f"fs_{kat}")
-    fp = c3.selectbox("Platform", ["Semua"] + PLATFORMS, key=f"fp_{kat}")
-    ft = c4.date_input("Tanggal", value=None, key=f"ft_{kat}")
+    with c2.popover(":material/tune: Filter", use_container_width=True):
+        fs = st.selectbox("Status", ["Semua"] + STATUSES, key=f"fs_{kat}")
+        fp = st.selectbox("Platform", ["Semua"] + PLATFORMS, key=f"fp_{kat}")
+        ft = st.date_input("Tanggal", value=None, key=f"ft_{kat}")
     if q:
         df = df[df["Judul Konten"].str.contains(q, case=False, na=False)]
     if fs != "Semua":
@@ -466,7 +541,7 @@ def page_approval(kat: str) -> None:
             if r["Catatan"]:
                 with st.expander(":material/description: Catatan"):
                     st.code(r["Catatan"], language=None, wrap_lines=True)
-            a, b, c = st.columns(3)
+            a, b, c = st.container(key=f"row_{rid}").columns(3)
             if valid_url(r["Link Google Drive"]):
                 a.link_button(":material/folder_open: Buka Aset", r["Link Google Drive"], use_container_width=True)
             if b.button(":material/task_alt: Setujui", key=f"ok_{rid}", type="primary", use_container_width=True):
@@ -519,7 +594,7 @@ def page_request() -> None:
                     unsafe_allow_html=True)
                 if r["Catatan"]:
                     st.caption(r["Catatan"])
-                a, b, c = st.columns([2, 1, 1])
+                a, b, c = st.container(key=f"act_r_{rid}").columns([2, 1, 1])
                 if USER in REVIEWERS:
                     skey = f"rs_{rid}_{r['Status Request']}"
                     idx = REQ_STATUSES.index(r["Status Request"]) if r["Status Request"] in REQ_STATUSES else 0
@@ -576,19 +651,96 @@ def page_wa() -> None:
         wa_box(r, r["Kategori"], "remind")
 
 
+# ───────────────────────── Dashboard ─────────────────────────
+def bars(counts: dict) -> str:
+    total = max(sum(counts.values()), 1)
+    return "".join(
+        f'<div class="br"><div class="brh"><span>{esc(k)}</span><b>{v}</b></div>'
+        f'<div class="trk"><i style="width:{v / total * 100:.0f}%"></i></div></div>' for k, v in counts.items())
+
+
+def page_dashboard() -> None:
+    header("Dashboard", f"Halo {USER.title()}, ini ringkasan konten tim hari ini.")
+    df = load_or_stop(CONTENT)
+    now = now_wib()
+    overdue = int(((df["Status"] == "Scheduled") & (df["_dt"] < now)).sum())
+    kpis([("Total konten", len(df), "list"), ("Menunggu approval", (df.Approval == "Pending Approval").sum(), "clock"),
+          ("Terjadwal", (df.Status == "Scheduled").sum(), "cal"), ("Sudah posted", (df.Status == "Posted").sum(), "check")])
+    if overdue:
+        st.warning(f"{overdue} konten berstatus Scheduled sudah lewat jadwal dan belum diubah ke Posted.")
+
+    left, right = st.columns([3, 2])
+    with left:
+        with st.container(border=True):
+            st.markdown("**Jadwal 14 hari ke depan**")
+            days = pd.date_range(now.date(), periods=14)
+            ok = df.dropna(subset=["_dt"]).copy()
+            ok["tgl"] = ok["_dt"].dt.normalize()
+            cnt = ok.groupby(["tgl", "Kategori"]).size().unstack(fill_value=0).reindex(days, fill_value=0)
+            for k in CATEGORIES:
+                if k not in cnt:
+                    cnt[k] = 0
+            st.bar_chart(cnt[CATEGORIES], color=["#6366F1", "#C4B5FD"], height=230)
+        with st.container(border=True):
+            st.markdown("**Jadwal terdekat**")
+            nxt = df[(df["Status"] != "Posted") & (df["_dt"] >= now)].sort_values("_dt").head(5)
+            if nxt.empty:
+                st.caption("Belum ada jadwal mendatang.")
+            rows = "".join(
+                f'<div class="up"><div class="dt"><b>{r["_dt"].day}</b><span>{BULAN[r["_dt"].month - 1]}</span></div>'
+                f'<div class="grow"><div class="c-title" style="margin:0">{esc(r["Judul Konten"])}</div>'
+                f'<div class="c-sub" style="margin:0">{esc(r["Platform"])} · {r["_dt"]:%H:%M} · {esc(r["Kategori"])}</div></div>'
+                f'{badge(r["Approval"])}</div>' for _, r in nxt.iterrows())
+            st.markdown(rows, unsafe_allow_html=True)
+    with right:
+        with st.container(border=True):
+            st.markdown("**Status konten**")
+            st.markdown(bars({s_: int((df.Status == s_).sum()) for s_ in STATUSES}), unsafe_allow_html=True)
+        with st.container(border=True):
+            st.markdown("**Per platform**")
+            st.markdown(bars({p_: int((df.Platform == p_).sum()) for p_ in PLATFORMS}), unsafe_allow_html=True)
+        with st.container(border=True):
+            st.markdown("**Per kategori**")
+            st.markdown(bars({k: int((df.Kategori == k).sum()) for k in CATEGORIES}), unsafe_allow_html=True)
+    with st.container(border=True):
+        st.caption(f":material/person: Masuk sebagai **{USER}**")
+        if st.button(":material/logout: Keluar", key="logout_dash"):
+            st.session_state.clear()
+            st.rerun()
+
+
 # ───────────────────────── Navigasi ─────────────────────────
+SHORT = {
+    M_DASH: ":material/dashboard: Home", M_PAS: ":material/list_alt: PAS", M_PTD: ":material/list_alt: PTD",
+    M_ADD: ":material/add_circle: Tambah", M_REQ: ":material/inbox: Request", M_APP_PAS: ":material/task_alt: App PAS",
+    M_APP_PTD: ":material/task_alt: App PTD", M_NOTIF: ":material/notifications: Notif", M_WA: ":material/chat: WA",
+}
 PAGES = {
+    M_DASH: page_dashboard,
     M_PAS: lambda: page_list("PAS"), M_PTD: lambda: page_list("PTD"), M_ADD: page_add, M_REQ: page_request,
     M_APP_PAS: lambda: page_approval("PAS"), M_APP_PTD: lambda: page_approval("PTD"),
     M_NOTIF: page_notif, M_WA: page_wa,
 }
-with st.sidebar:
+OPTS = ROLE_MENUS.get(USER, FULL)
+if st.session_state.get("nav_side") not in OPTS:
+    st.session_state["nav_side"] = st.session_state["nav_bot"] = OPTS[0]
+
+
+def sync_nav(src: str, dst: str) -> None:
+    st.session_state[dst] = st.session_state[src]
+
+
+with st.sidebar:  # desktop: menu samping
     st.markdown("### :material/calendar_month: Sosmed Planner")
     st.caption(f":material/person: Masuk sebagai **{USER}**")
-    menu = st.radio("Menu", ROLE_MENUS.get(USER, FULL), label_visibility="collapsed")
+    st.radio("Menu", OPTS, key="nav_side", on_change=sync_nav, args=("nav_side", "nav_bot"), label_visibility="collapsed")
     st.divider()
     if st.button(":material/logout: Keluar", use_container_width=True):
         st.session_state.clear()
         st.rerun()
 
-PAGES[menu]()
+with st.container(key="botnav"):  # HP: menu bawah (disembunyikan di desktop lewat CSS)
+    st.radio("Menu", OPTS, key="nav_bot", format_func=SHORT.get, horizontal=True,
+             on_change=sync_nav, args=("nav_bot", "nav_side"), label_visibility="collapsed")
+
+PAGES[st.session_state["nav_side"]]()
