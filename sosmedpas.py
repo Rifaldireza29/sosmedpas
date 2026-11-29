@@ -262,13 +262,19 @@ def login_page() -> None:
             if not users:
                 st.error("Daftar user belum diatur di secrets ([users]).")
                 st.stop()
-            name = st.selectbox("Nama user", list(users))
-            pw = st.text_input("Password", type="password")
-            if st.button("🚀 Masuk", type="primary", use_container_width=True):
-                if hmac.compare_digest(pw.encode(), str(users[name]).encode()):
+            users = {k.upper(): str(v) for k, v in users.items()}
+            with st.form("form_login", border=False):
+                name = st.text_input("Nama user", placeholder="Ketik nama user").strip().upper()
+                pw = st.text_input("Password", type="password", placeholder="Ketik password")
+                go = st.form_submit_button("🚀 Masuk", type="primary", use_container_width=True)
+            if go:
+                # selalu bandingkan, supaya tidak terlihat nama user mana yang ada
+                expected = users.get(name, "\x00")
+                ok = hmac.compare_digest(pw.encode(), expected.encode()) and name in users
+                if ok:
                     st.session_state.update(logged_in=True, user=name)
                     st.rerun()
-                st.error("Password salah.")
+                st.error("Nama user atau password salah.")
     st.stop()
 
 
