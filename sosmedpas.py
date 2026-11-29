@@ -11,7 +11,7 @@ import pandas as pd
 import streamlit as st
 from google.oauth2.service_account import Credentials
 
-st.set_page_config(page_title="Sosmed Planner · PAS & PTD", page_icon="📱", layout="wide")
+st.set_page_config(page_title="Sosmed Planner · PAS & PTD", page_icon=":material/calendar_month:", layout="wide")
 
 # ───────────────────────── Konfigurasi ─────────────────────────
 SHEET_NAME = "Content Database Sosmed"
@@ -32,8 +32,8 @@ REQUEST_COLS = ["ID", "Kategori", "Judul Request", "Platform", "Tipe Konten", "P
                 "Link Referensi", "Status Request", "Catatan"]
 
 # Hak akses menu per user (tidak sensitif, boleh di kode)
-M_PAS, M_PTD, M_ADD, M_REQ = "📋 Konten PAS", "📋 Konten PTD", "➕ Tambah Konten", "📥 Request Konten"
-M_APP_PAS, M_APP_PTD, M_NOTIF, M_WA = "👔 Approval PAS", "👔 Approval PTD", "🔔 Notifikasi & Riwayat", "⏰ WhatsApp Reminder"
+M_PAS, M_PTD, M_ADD, M_REQ = ":material/list_alt: Konten PAS", ":material/list_alt: Konten PTD", ":material/add_circle: Tambah Konten", ":material/inbox: Request Konten"
+M_APP_PAS, M_APP_PTD, M_NOTIF, M_WA = ":material/task_alt: Approval PAS", ":material/task_alt: Approval PTD", ":material/notifications: Notifikasi & Riwayat", ":material/chat: WhatsApp Reminder"
 FULL = [M_PAS, M_PTD, M_ADD, M_REQ, M_APP_PAS, M_APP_PTD, M_NOTIF, M_WA]
 ROLE_MENUS = {
     "LARAS": [M_PTD, M_REQ, M_APP_PTD],
@@ -47,35 +47,52 @@ REVIEWERS = {"SURYA", "SANI", "REZA", "GILANG"}  # boleh ubah status request
 # ───────────────────────── Tampilan (CSS) ─────────────────────────
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-html, body, [class*="css"], .stMarkdown { font-family: 'Inter', sans-serif; }
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+:root { --a1:#6366F1; --a2:#8B5CF6; --sf:#131A2E; --ln:#243050; --mu:#94A3C4; --r:22px; }
+html, body, [class*="css"], .stMarkdown { font-family: 'Plus Jakarta Sans', sans-serif; }
+.stApp { background: #0A0F1E; }
 .block-container { max-width: 1100px; padding: 1.2rem 1rem 4rem; }
 h1 { font-size: 1.7rem !important; font-weight: 700 !important; letter-spacing: -.02em; }
-[data-testid="stVerticalBlockBorderWrapper"] { border-radius: 16px; border-color: #E2E8F0;
-  background: #fff; box-shadow: 0 1px 3px rgba(15,23,42,.06); }
-[data-testid="stSidebar"] { border-right: 1px solid #E2E8F0; }
-.stButton > button, .stLinkButton > a { border-radius: 10px; font-weight: 600; min-height: 42px; }
-.hero { background: linear-gradient(135deg,#6366F1,#8B5CF6); color:#fff; padding:18px 20px;
-  border-radius:18px; margin-bottom:14px; }
-.hero h1 { color:#fff; margin:0; } .hero p { margin:4px 0 0; opacity:.9; font-size:.9rem; }
+[data-testid="stVerticalBlockBorderWrapper"] { border-radius: var(--r) !important; background: var(--sf);
+  border: 2px solid var(--ln) !important; border-left: 5px solid var(--a1) !important; }
+[data-testid="stSidebar"] { background: #0E1428; border-right: 2px solid var(--ln); }
+.stButton > button, .stLinkButton > a { border-radius: 14px; font-weight: 600; min-height: 42px; border: 1.5px solid var(--ln); }
+.stButton > button[kind="primary"], .stFormSubmitButton > button[kind="primary"] { background: var(--a1); border-color: var(--a1); }
+[data-baseweb="select"] > div, [data-baseweb="input"], [data-baseweb="textarea"] { border-radius: 14px !important; }
+[data-testid="stExpander"] { border-radius: 16px; border: 1.5px solid var(--ln); }
+.hero { background: linear-gradient(135deg,var(--a1),var(--a2)); color:#fff; padding:20px 22px;
+  border-radius: var(--r); margin-bottom:14px; }
+.hero h1 { color:#fff; margin:0; } .hero p { margin:4px 0 0; opacity:.92; font-size:.9rem; }
 .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin:6px 0 16px; }
-.kpi { background:#fff; border:1px solid #E2E8F0; border-radius:14px; padding:12px 14px; }
-.kpi b { display:block; font-size:1.5rem; line-height:1.2; } .kpi span { color:#64748B; font-size:.78rem; }
-.c-title { font-weight:600; font-size:1.02rem; margin-bottom:6px; }
-.c-sub { color:#64748B; font-size:.83rem; margin-top:6px; }
-.badge { display:inline-block; padding:2px 10px; border-radius:999px; font-size:.74rem;
-  font-weight:600; margin:0 6px 4px 0; }
-.gray{background:#F1F5F9;color:#475569}.blue{background:#DBEAFE;color:#1D4ED8}
-.green{background:#DCFCE7;color:#15803D}.amber{background:#FEF3C7;color:#B45309}
-.red{background:#FEE2E2;color:#B91C1C}.violet{background:#EDE9FE;color:#6D28D9}
+.kpi { background:var(--sf); border:2px solid var(--ln); border-left:5px solid var(--a1); border-radius:var(--r); padding:12px 16px; }
+.kpi b { display:block; font-size:1.5rem; line-height:1.2; } .kpi span { color:var(--mu); font-size:.78rem; }
+.c-title { font-weight:600; font-size:1.05rem; margin-bottom:8px; }
+.c-sub { color:var(--mu); font-size:.84rem; margin-top:8px; line-height:1.9; }
+.ico { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round;
+  stroke-linejoin:round; vertical-align:-3px; margin-right:6px; }
+.badge { display:inline-block; padding:2px 11px; border-radius:999px; font-size:.74rem; font-weight:600; margin:0 6px 4px 0; }
+.gray{background:#1E293B;color:#CBD5E1}.blue{background:#1E3A8A66;color:#93C5FD}
+.green{background:#14532D77;color:#86EFAC}.amber{background:#78350F77;color:#FCD34D}
+.red{background:#7F1D1D77;color:#FCA5A5}.violet{background:#4C1D9577;color:#C4B5FD}
 @media (max-width:640px){ .block-container{padding:.8rem .6rem 4rem} h1{font-size:1.35rem !important}
-  .hero{padding:14px 16px} }
+  .hero{padding:16px 18px} }
 </style>
 """, unsafe_allow_html=True)
 
 TONES = {"Draft": "gray", "Scheduled": "blue", "Posted": "green", "Pending Approval": "amber",
          "Approved": "green", "Rejected": "red", "Menunggu Review": "amber", "Disetujui": "green",
          "Ditolak": "red", "PAS": "violet", "PTD": "blue"}
+
+
+_ICONS = {
+    "app": '<rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/>',
+    "cal": '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    "alert": '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+}
+
+
+def ico(name: str) -> str:
+    return f'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">{_ICONS[name]}</svg>'
 
 
 def esc(x) -> str:
@@ -203,7 +220,7 @@ def load_or_stop(table: Table) -> pd.DataFrame:
         return table.load()
     except Exception as e:  # noqa: BLE001
         st.error(f"Tidak bisa membaca Google Sheets: {e}")
-        if st.button("🔄 Coba lagi"):
+        if st.button(":material/refresh: Coba lagi"):
             fetch.clear()
             st.rerun()
         st.stop()
@@ -231,8 +248,8 @@ def countdown(dt) -> str:
         return "jadwal tidak valid"
     sec = (dt - now_wib()).total_seconds()
     if sec <= 0:
-        return "🚨 sudah lewat jadwal"
-    return f"⏳ {int(sec // 3600)} jam {int(sec % 3600 // 60)} menit lagi"
+        return "Sudah lewat jadwal"
+    return f"{int(sec // 3600)} jam {int(sec % 3600 // 60)} menit lagi"
 
 
 def valid_url(u: str) -> bool:
@@ -255,7 +272,7 @@ def sorted_desc(df: pd.DataFrame) -> pd.DataFrame:
 def login_page() -> None:
     _, mid, _ = st.columns([1, 1.6, 1])
     with mid:
-        st.markdown('<div class="hero"><h1>📱 Sosmed Planner</h1><p>Jadwal, approval & reminder konten PAS & PTD</p></div>',
+        st.markdown('<div class="hero"><h1>Sosmed Planner</h1><p>Jadwal, approval & reminder konten PAS & PTD</p></div>',
                     unsafe_allow_html=True)
         with st.container(border=True):
             users = dict(st.secrets.get("users", {}))
@@ -266,7 +283,7 @@ def login_page() -> None:
             with st.form("form_login", border=False):
                 name = st.text_input("Nama user", placeholder="Ketik nama user").strip().upper()
                 pw = st.text_input("Password", type="password", placeholder="Ketik password")
-                go = st.form_submit_button("🚀 Masuk", type="primary", use_container_width=True)
+                go = st.form_submit_button(":material/login: Masuk", type="primary", use_container_width=True)
             if go:
                 # selalu bandingkan, supaya tidak terlihat nama user mana yang ada
                 expected = users.get(name, "\x00")
@@ -283,11 +300,11 @@ if not st.session_state.get("logged_in"):
 
 USER = st.session_state["user"]
 if msg := st.session_state.pop("flash", None):
-    st.toast(msg, icon="✅")
+    st.toast(msg, icon=":material/check_circle:")
 
 
 # ───────────────────────── Komponen konten ─────────────────────────
-@st.dialog("✏️ Edit Konten", width="large")
+@st.dialog("Edit Konten", width="large")
 def edit_dialog(rid: str) -> None:
     df = CONTENT.load()
     hit = df[df["ID"] == rid]
@@ -310,7 +327,7 @@ def edit_dialog(rid: str) -> None:
         s, b = st.columns(2)
         if b.form_submit_button("Batal", use_container_width=True):
             st.rerun()
-        if s.form_submit_button("💾 Simpan", type="primary", use_container_width=True):
+        if s.form_submit_button(":material/save: Simpan", type="primary", use_container_width=True):
             if not judul.strip():
                 st.warning("Judul tidak boleh kosong.")
             elif safe(lambda: CONTENT.update(rid, {
@@ -331,24 +348,24 @@ def content_card(r: pd.Series) -> None:
         st.markdown(
             f'<div class="c-title">{esc(r["Judul Konten"])}</div>'
             f'{badge(r["Kategori"])}{badge(r["Status"])}{badge(r["Approval"])}'
-            f'<div class="c-sub">📱 {esc(r["Platform"])} · {esc(", ".join(r["Tipe Konten"]) or "-")}<br>'
-            f'🗓️ {esc(fmt_dt(r["_dt"], r["Jadwal Upload"]))}{approved}</div>',
+            f'<div class="c-sub">{ico("app")}{esc(r["Platform"])} · {esc(", ".join(r["Tipe Konten"]) or "-")}<br>'
+            f'{ico("cal")}{esc(fmt_dt(r["_dt"], r["Jadwal Upload"]))}{approved}</div>',
             unsafe_allow_html=True)
         a, b, c, d = st.columns([2, 1, 1, 1])
         skey = f"status_{rid}_{r['Status']}"
         a.selectbox("Status", STATUSES, index=STATUSES.index(r["Status"]) if r["Status"] in STATUSES else 0,
                     key=skey, on_change=on_status_change, args=(rid, skey), label_visibility="collapsed")
         if valid_url(r["Link Google Drive"]):
-            b.link_button("📂 Drive", r["Link Google Drive"], use_container_width=True)
-        if c.button("✏️ Edit", key=f"edit_{rid}", use_container_width=True):
+            b.link_button(":material/folder_open: Drive", r["Link Google Drive"], use_container_width=True)
+        if c.button(":material/edit: Edit", key=f"edit_{rid}", use_container_width=True):
             edit_dialog(rid)
-        with d.popover("🗑️", use_container_width=True):
+        with d.popover(":material/delete:", use_container_width=True):
             st.caption("Hapus konten ini?")
             if st.button("Ya, hapus", key=f"del_{rid}", type="primary"):
                 if safe(lambda: CONTENT.delete(rid), "Konten dihapus"):
                     st.rerun()
         if r["Catatan"]:
-            with st.expander("📝 Catatan / Copywriting"):
+            with st.expander(":material/description: Catatan / Copywriting"):
                 st.code(r["Catatan"], language=None, wrap_lines=True)  # ada tombol salin
 
 
@@ -357,7 +374,7 @@ def header(title: str, sub: str = "") -> None:
 
 
 def refresh_button(key: str) -> None:
-    if st.button("🔄 Refresh data", key=key):
+    if st.button(":material/refresh: Refresh data", key=key):
         fetch.clear()
         st.rerun()
 
@@ -372,7 +389,7 @@ def page_list(kat: str) -> None:
         st.info("Belum ada konten. Tambahkan lewat menu **Tambah Konten**.")
         return
     c1, c2, c3, c4 = st.columns([2, 1, 1, 1])
-    q = c1.text_input("Cari judul", placeholder="🔍 Cari judul konten…", label_visibility="collapsed", key=f"q_{kat}")
+    q = c1.text_input("Cari judul", placeholder="Cari judul konten…", label_visibility="collapsed", key=f"q_{kat}")
     fs = c2.selectbox("Status", ["Semua"] + STATUSES, key=f"fs_{kat}")
     fp = c3.selectbox("Platform", ["Semua"] + PLATFORMS, key=f"fp_{kat}")
     ft = c4.date_input("Tanggal", value=None, key=f"ft_{kat}")
@@ -404,7 +421,7 @@ def page_add() -> None:
         link = st.text_input("Link Google Drive (aset foto/video/caption)")
         stat = st.selectbox("Status Awal", ["Draft", "Scheduled"], help="Semua konten baru otomatis menunggu approval.")
         cat = st.text_area("Catatan / Copywriting", height=140)
-        if st.form_submit_button("💾 Simpan Jadwal", type="primary", use_container_width=True):
+        if st.form_submit_button(":material/save: Simpan Jadwal", type="primary", use_container_width=True):
             if not (judul.strip() and tipe and valid_url(link.strip())):
                 st.warning("Isi judul, pilih minimal satu tipe, dan masukkan link Drive yang valid (https://…).")
             else:
@@ -426,7 +443,7 @@ def wa_box(r: pd.Series, kat: str, key: str) -> None:
     msg = (f"Halo *{to}*, mohon approval konten sosmed [{kat}]:\n\n📌 *{r['Judul Konten']}*\n"
            f"📱 {r['Platform']} ({', '.join(r['Tipe Konten'])})\n🕒 {r['Jadwal Upload']} WIB ({countdown(r['_dt'])})\n"
            f"🔗 {r['Link Google Drive']}\n\nTerima kasih!")
-    st.link_button("📲 Kirim via WhatsApp", wa_url(phone, msg), use_container_width=True)
+    st.link_button(":material/chat: Kirim via WhatsApp", wa_url(phone, msg), use_container_width=True)
 
 
 def page_approval(kat: str) -> None:
@@ -436,38 +453,38 @@ def page_approval(kat: str) -> None:
     ft = st.date_input("Filter tanggal jadwal", value=None, key=f"fa_{kat}")
     if ft:
         pending = pending[pending["_dt"].dt.date == ft]
-    st.subheader(f"⏳ Menunggu persetujuan ({len(pending)})")
+    st.subheader(f":material/hourglass_top: Menunggu persetujuan ({len(pending)})")
     if pending.empty:
-        st.success("🎉 Tidak ada konten yang menunggu approval.")
+        st.success("Tidak ada konten yang menunggu approval.")
     for _, r in sorted_desc(pending).iterrows():
         rid = r["ID"]
         with st.container(border=True):
             st.markdown(
                 f'<div class="c-title">{esc(r["Judul Konten"])}</div>{badge(r["Status"])}'
-                f'<div class="c-sub">📱 {esc(r["Platform"])} · {esc(", ".join(r["Tipe Konten"]) or "-")}<br>'
-                f'🗓️ {esc(fmt_dt(r["_dt"], r["Jadwal Upload"]))}</div>', unsafe_allow_html=True)
+                f'<div class="c-sub">{ico("app")}{esc(r["Platform"])} · {esc(", ".join(r["Tipe Konten"]) or "-")}<br>'
+                f'{ico("cal")}{esc(fmt_dt(r["_dt"], r["Jadwal Upload"]))}</div>', unsafe_allow_html=True)
             if r["Catatan"]:
-                with st.expander("📝 Catatan"):
+                with st.expander(":material/description: Catatan"):
                     st.code(r["Catatan"], language=None, wrap_lines=True)
             a, b, c = st.columns(3)
             if valid_url(r["Link Google Drive"]):
-                a.link_button("📂 Buka Aset", r["Link Google Drive"], use_container_width=True)
-            if b.button("✅ Setujui", key=f"ok_{rid}", type="primary", use_container_width=True):
+                a.link_button(":material/folder_open: Buka Aset", r["Link Google Drive"], use_container_width=True)
+            if b.button(":material/task_alt: Setujui", key=f"ok_{rid}", type="primary", use_container_width=True):
                 if safe(lambda: CONTENT.update(rid, {"Approval": "Approved", "Approved By": USER}), f"Disetujui oleh {USER}"):
                     st.rerun()
-            if c.button("❌ Tolak", key=f"no_{rid}", use_container_width=True):
+            if c.button(":material/cancel: Tolak", key=f"no_{rid}", use_container_width=True):
                 if safe(lambda: CONTENT.update(rid, {"Approval": "Rejected", "Approved By": f"Rejected by {USER}"}), "Konten ditolak"):
                     st.rerun()
-            with st.expander("📲 Reminder WhatsApp"):
+            with st.expander(":material/chat: Reminder WhatsApp"):
                 wa_box(r, kat, f"app_{rid}")
-    st.subheader("📜 Riwayat approval")
+    st.subheader(":material/history: Riwayat approval")
     hist = sorted_desc(df)[["Judul Konten", "Platform", "Jadwal Upload", "Approval", "Approved By"]]
     st.dataframe(hist, use_container_width=True, hide_index=True)
 
 
 def page_request() -> None:
     header("Request Konten", "Ajukan ide konten baru tanpa masuk ke jadwal utama.")
-    tab_new, tab_list = st.tabs(["➕ Buat Request", "📋 Rekapan"])
+    tab_new, tab_list = st.tabs([":material/add_circle: Buat Request", ":material/list_alt: Rekapan"])
     with tab_new:
         with st.form("form_req", clear_on_submit=True):
             kat = st.selectbox("Kategori", CATEGORIES)
@@ -477,7 +494,7 @@ def page_request() -> None:
             tipe = c2.multiselect("Format Konten", TIPE)
             link = st.text_input("Link Referensi (opsional)")
             cat = st.text_area("Penjelasan detail ide", height=120)
-            if st.form_submit_button("📩 Kirim Usulan", type="primary", use_container_width=True):
+            if st.form_submit_button(":material/send: Kirim Usulan", type="primary", use_container_width=True):
                 if not (judul.strip() and tipe):
                     st.warning("Isi judul dan pilih minimal satu format.")
                 else:
@@ -498,7 +515,7 @@ def page_request() -> None:
             with st.container(border=True):
                 st.markdown(
                     f'<div class="c-title">{esc(r["Judul Request"])}</div>{badge(r["Kategori"])}{badge(r["Status Request"])}'
-                    f'<div class="c-sub">📱 {esc(r["Platform"])} · {esc(", ".join(r["Tipe Konten"]) or "-")} · oleh <b>{esc(r["Pengaju"])}</b></div>',
+                    f'<div class="c-sub">{ico("app")}{esc(r["Platform"])} · {esc(", ".join(r["Tipe Konten"]) or "-")} · oleh <b>{esc(r["Pengaju"])}</b></div>',
                     unsafe_allow_html=True)
                 if r["Catatan"]:
                     st.caption(r["Catatan"])
@@ -509,9 +526,9 @@ def page_request() -> None:
                     a.selectbox("Status", REQ_STATUSES, index=idx, key=skey, label_visibility="collapsed",
                                 on_change=lambda i=rid, k=skey: safe(lambda: REQUESTS.update(i, {"Status Request": st.session_state[k]}), "Status request diperbarui"))
                 if valid_url(r["Link Referensi"]):
-                    b.link_button("🔗 Referensi", r["Link Referensi"], use_container_width=True)
+                    b.link_button(":material/link: Referensi", r["Link Referensi"], use_container_width=True)
                 if USER in REVIEWERS or r["Pengaju"] == USER:
-                    with c.popover("🗑️", use_container_width=True):
+                    with c.popover(":material/delete:", use_container_width=True):
                         if st.button("Ya, hapus", key=f"dr_{rid}", type="primary"):
                             if safe(lambda: REQUESTS.delete(rid), "Request dihapus"):
                                 st.rerun()
@@ -520,21 +537,21 @@ def page_request() -> None:
 def page_notif() -> None:
     header("Notifikasi & Riwayat", "Pantau konten yang akan tayang dalam 2 jam ke depan.")
     df = load_or_stop(CONTENT)
-    tab_n, tab_h = st.tabs(["🚨 Mendesak (≤ 2 jam)", "📜 Riwayat lengkap"])
+    tab_n, tab_h = st.tabs([":material/notifications_active: Mendesak (≤ 2 jam)", ":material/history: Riwayat lengkap"])
     with tab_n:
         sch = df[(df["Status"] == "Scheduled") & (df["Approval"] == "Approved")].dropna(subset=["_dt"])
         mins = (sch["_dt"] - now_wib()).dt.total_seconds() / 60
         urgent = sch[(mins <= 120) & (mins >= -720)].sort_values("_dt")
         if urgent.empty:
-            st.success("🎉 Tidak ada konten approved yang mendekati jadwal upload.")
+            st.success("Tidak ada konten approved yang mendekati jadwal upload.")
         for _, r in urgent.iterrows():
             with st.container(border=True):
                 st.markdown(
-                    f'<div class="c-title">🚨 [{esc(r["Kategori"])}] {esc(r["Judul Konten"])}</div>'
-                    f'<div class="c-sub">📱 {esc(r["Platform"])} · {esc(", ".join(r["Tipe Konten"]))}<br>'
-                    f'🗓️ {esc(r["Jadwal Upload"])} WIB · {countdown(r["_dt"])}</div>', unsafe_allow_html=True)
+                    f'<div class="c-title">{ico("alert")} [{esc(r["Kategori"])}] {esc(r["Judul Konten"])}</div>'
+                    f'<div class="c-sub">{ico("app")}{esc(r["Platform"])} · {esc(", ".join(r["Tipe Konten"]))}<br>'
+                    f'{ico("cal")}{esc(r["Jadwal Upload"])} WIB · {countdown(r["_dt"])}</div>', unsafe_allow_html=True)
                 if valid_url(r["Link Google Drive"]):
-                    st.link_button("📂 Buka Aset", r["Link Google Drive"])
+                    st.link_button(":material/folder_open: Buka Aset", r["Link Google Drive"])
     with tab_h:
         ft = st.date_input("Filter tanggal", value=None, key="fh")
         h = df[df["_dt"].dt.date == ft] if ft else df
@@ -566,11 +583,11 @@ PAGES = {
     M_NOTIF: page_notif, M_WA: page_wa,
 }
 with st.sidebar:
-    st.markdown("### 📱 Sosmed Planner")
-    st.caption(f"👤 Masuk sebagai **{USER}**")
+    st.markdown("### :material/calendar_month: Sosmed Planner")
+    st.caption(f":material/person: Masuk sebagai **{USER}**")
     menu = st.radio("Menu", ROLE_MENUS.get(USER, FULL), label_visibility="collapsed")
     st.divider()
-    if st.button("🔒 Keluar", use_container_width=True):
+    if st.button(":material/logout: Keluar", use_container_width=True):
         st.session_state.clear()
         st.rerun()
 
