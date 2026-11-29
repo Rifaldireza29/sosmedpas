@@ -66,10 +66,11 @@ h1 { font-weight:800 !important; letter-spacing:-.02em; }
 [data-baseweb="select"] > div, [data-baseweb="input"], [data-baseweb="textarea"] { border-radius:14px !important; background:#F4F6FB !important; }
 [data-testid="stExpander"] { border-radius:16px; border:1.5px solid var(--ln); }
 
-/* menu radio -> pil navigasi */
-label[data-baseweb="radio"] > div:first-child { display:none; }
-[data-testid="stSidebar"] label[data-baseweb="radio"] { width:100%; padding:9px 12px; border-radius:14px; margin-bottom:2px; }
-[data-testid="stSidebar"] label[data-baseweb="radio"]:has(input:checked) { background:#EEF1FF; color:var(--a1); font-weight:700; }
+/* menu samping (desktop) */
+.st-key-sidenav button { justify-content:flex-start !important; border:0 !important; background:transparent !important;
+  color:#475569 !important; min-height:46px; box-shadow:none !important; }
+.st-key-sidenav button[kind="primary"], .st-key-sidenav button[data-testid="stBaseButton-primary"] {
+  background:#EEF1FF !important; color:var(--a1) !important; font-weight:700; }
 
 /* hero */
 .hero { position:relative; overflow:hidden; background:linear-gradient(135deg,var(--a1),var(--a2)); color:#fff;
@@ -123,14 +124,17 @@ label[data-baseweb="radio"] > div:first-child { display:none; }
   .block-container { padding:.6rem .6rem 7.5rem !important; }
   .hero { padding:18px 18px; } .hero h1 { font-size:1.4rem !important; }
   .st-key-botnav { display:block; position:fixed; left:0; right:0; bottom:0; z-index:999; background:#fff;
-    border-top:2px solid var(--ln); padding:6px 4px calc(6px + env(safe-area-inset-bottom));
-    box-shadow:0 -10px 26px -14px rgba(30,41,90,.35); overflow-x:auto; }
-  .st-key-botnav div[role="radiogroup"] { flex-wrap:nowrap !important; gap:4px !important; width:100%; }
-  .st-key-botnav label[data-baseweb="radio"] { flex:1 1 0; min-width:0; justify-content:center; padding:8px 2px; border-radius:16px; margin:0; }
-  .st-key-botnav [data-testid="stIconMaterial"] { font-size:1.7rem !important; }
-  .st-key-botnav label p { display:flex; flex-direction:column; align-items:center; gap:3px; font-size:.74rem; font-weight:600; color:var(--mu); margin:0; line-height:1.1; }
-  .st-key-botnav label:has(input:checked) { background:#EEF1FF; }
-  .st-key-botnav label:has(input:checked) p { color:var(--a1); }
+    border-top:2px solid var(--ln); padding:6px 66px calc(6px + env(safe-area-inset-bottom)) 6px;
+    box-shadow:0 -10px 26px -14px rgba(30,41,90,.35); }
+  .st-key-botnav [data-testid="stHorizontalBlock"] { flex-wrap:nowrap !important; gap:4px !important; }
+  .st-key-botnav [data-testid="stColumn"] { min-width:0 !important; flex:1 1 0 !important; width:auto !important; }
+  .st-key-botnav button { border:0 !important; background:transparent !important; color:var(--mu) !important;
+    min-height:62px; padding:6px 0 !important; border-radius:16px; box-shadow:none !important; }
+  .st-key-botnav button p { display:flex; flex-direction:column; align-items:center; gap:3px; font-size:.78rem;
+    font-weight:600; margin:0; line-height:1.1; }
+  .st-key-botnav [data-testid="stIconMaterial"] { font-size:1.75rem !important; }
+  .st-key-botnav button[kind="primary"], .st-key-botnav button[data-testid="stBaseButton-primary"] {
+    background:#EEF1FF !important; color:var(--a1) !important; }
   /* baris tombol tetap rapi di HP */
   [class*="st-key-act_"] [data-testid="stHorizontalBlock"] { flex-wrap:wrap !important; gap:.5rem !important; }
   [class*="st-key-row_"] [data-testid="stHorizontalBlock"], .st-key-filt_row [data-testid="stHorizontalBlock"] { flex-wrap:nowrap !important; gap:.5rem !important; }
@@ -687,7 +691,10 @@ def page_dashboard() -> None:
             for k in CATEGORIES:
                 if k not in cnt:
                     cnt[k] = 0
-            st.bar_chart(cnt[CATEGORIES], color=["#6366F1", "#C4B5FD"], height=230)
+            if int(cnt[CATEGORIES].to_numpy().sum()) == 0:
+                st.caption("Belum ada konten yang dijadwalkan dalam 14 hari ke depan.")
+            else:
+                st.bar_chart(cnt[CATEGORIES], color=["#6366F1", "#C4B5FD"], height=230)
         with st.container(border=True):
             st.markdown("**Jadwal terdekat**")
             nxt = df[(df["Status"] != "Posted") & (df["_dt"] >= now)].sort_values("_dt").head(5)
@@ -739,36 +746,44 @@ NAV = {g: [m for m in pages if m in allowed] for g, _, pages in GROUPS}
 NAV = {g: pages for g, pages in NAV.items() if pages}
 GICON = {g: icon for g, icon, _ in GROUPS}
 GROUP_NAMES = list(NAV)
-if st.session_state.get("nav_side") not in NAV:
-    st.session_state["nav_side"] = st.session_state["nav_bot"] = GROUP_NAMES[0]
+if st.session_state.get("nav") not in NAV:
+    st.session_state["nav"] = GROUP_NAMES[0]
 
 
 def glabel(g: str) -> str:
     return f":material/{GICON[g]}: {g}"
 
 
-def sync_nav(src: str, dst: str) -> None:
-    st.session_state[dst] = st.session_state[src]
+def go(g: str) -> None:
+    st.session_state["nav"] = g
+
+
+current = st.session_state["nav"]
+
+
+def nav_button(host, g: str, prefix: str) -> None:
+    host.button(glabel(g), key=f"{prefix}_{g}", type="primary" if g == current else "secondary",
+                use_container_width=True, on_click=go, args=(g,))
 
 
 with st.sidebar:  # desktop: menu samping
     st.markdown("### :material/calendar_month: Sosmed Planner")
     st.caption(f":material/person: Masuk sebagai **{USER}**")
-    st.radio("Menu", GROUP_NAMES, key="nav_side", format_func=glabel, on_change=sync_nav,
-             args=("nav_side", "nav_bot"), label_visibility="collapsed")
+    side = st.container(key="sidenav")
+    for g in GROUP_NAMES:
+        nav_button(side, g, "sn")
     st.divider()
     if st.button(":material/logout: Keluar", use_container_width=True):
         st.session_state.clear()
         st.rerun()
 
-with st.container(key="botnav"):  # HP: menu bawah (disembunyikan di desktop lewat CSS)
-    st.radio("Menu", GROUP_NAMES, key="nav_bot", format_func=glabel, horizontal=True,
-             on_change=sync_nav, args=("nav_bot", "nav_side"), label_visibility="collapsed")
+bottom = st.container(key="botnav")  # HP: menu bawah (disembunyikan di desktop lewat CSS)
+for col, g in zip(bottom.columns(len(GROUP_NAMES)), GROUP_NAMES):
+    nav_button(col, g, "bn")
 
-group = st.session_state["nav_side"]
-pages = NAV[group]
+pages = NAV[current]
 if len(pages) > 1:  # grup berisi 2 halaman -> pilihan muncul di atas halaman
-    pick = st.segmented_control("Halaman", pages, default=pages[0], key=f"sub_{group}",
+    pick = st.segmented_control("Halaman", pages, default=pages[0], key=f"sub_{current}",
                                 format_func=SUBLABEL.get, label_visibility="collapsed")
     page = pick or pages[0]
 else:
