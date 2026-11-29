@@ -121,18 +121,18 @@ h1 { font-weight:800 !important; letter-spacing:-.02em; }
   html { font-size:17px; }
   .stButton > button, .stLinkButton > a { min-height:48px; }
   [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"] { display:none !important; }
-  .block-container { padding:.6rem .6rem 7.5rem !important; }
+  .block-container { padding:.6rem .6rem 11rem !important; }
   .hero { padding:18px 18px; } .hero h1 { font-size:1.4rem !important; }
   .st-key-botnav { display:block; position:fixed; left:0; right:0; bottom:0; z-index:999; background:#fff;
-    border-top:2px solid var(--ln); padding:6px 66px calc(6px + env(safe-area-inset-bottom)) 6px;
+    border-top:2px solid var(--ln); padding:8px 8px calc(58px + env(safe-area-inset-bottom)) 8px;
     box-shadow:0 -10px 26px -14px rgba(30,41,90,.35); }
   .st-key-botnav [data-testid="stHorizontalBlock"] { flex-wrap:nowrap !important; gap:4px !important; }
   .st-key-botnav [data-testid="stColumn"] { min-width:0 !important; flex:1 1 0 !important; width:auto !important; }
   .st-key-botnav button { border:0 !important; background:transparent !important; color:var(--mu) !important;
-    min-height:62px; padding:6px 0 !important; border-radius:16px; box-shadow:none !important; }
-  .st-key-botnav button p { display:flex; flex-direction:column; align-items:center; gap:3px; font-size:.78rem;
+    min-height:70px; padding:6px 0 !important; border-radius:16px; box-shadow:none !important; }
+  .st-key-botnav button p { display:flex; flex-direction:column; align-items:center; gap:4px; font-size:.84rem;
     font-weight:600; margin:0; line-height:1.1; }
-  .st-key-botnav [data-testid="stIconMaterial"] { font-size:1.75rem !important; }
+  .st-key-botnav [data-testid="stIconMaterial"] { font-size:2.15rem !important; }
   .st-key-botnav button[kind="primary"], .st-key-botnav button[data-testid="stBaseButton-primary"] {
     background:#EEF1FF !important; color:var(--a1) !important; }
   /* baris tombol tetap rapi di HP */
