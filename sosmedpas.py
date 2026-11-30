@@ -21,8 +21,8 @@ WIB = timezone(timedelta(hours=7))
 DT_FMT = "%Y-%m-%d %H:%M"
 
 CATEGORIES = ["PAS", "PTD"]
-PLATFORMS = ["Instagram", "TikTok", "YouTube", "Facebook"]
-TIPE = ["IG Feed", "IG Story", "IG Reel", "Carousel", "Video Short", "Lainnya"]
+PLATFORMS = ["Instagram"]
+TIPE = ["IG Feed", "IG Story", "IG Reel"]
 STATUSES = ["Draft", "Scheduled", "Posted"]
 REQ_STATUSES = ["Menunggu Review", "Disetujui", "Ditolak"]
 
@@ -36,12 +36,14 @@ M_DASH = ":material/dashboard: Dashboard"
 M_PAS, M_PTD, M_ADD, M_REQ = ":material/list_alt: Konten PAS", ":material/list_alt: Konten PTD", ":material/add_circle: Tambah Konten", ":material/inbox: Request Konten"
 M_APP_PAS, M_APP_PTD, M_NOTIF, M_WA = ":material/task_alt: Approval PAS", ":material/task_alt: Approval PTD", ":material/notifications: Notifikasi & Riwayat", ":material/chat: WhatsApp Reminder"
 FULL = [M_DASH, M_PAS, M_PTD, M_ADD, M_REQ, M_APP_PAS, M_APP_PTD, M_NOTIF, M_WA]
-ROLE_MENUS = {
-    "LARAS": [M_DASH, M_PTD, M_REQ, M_APP_PTD],
-    "FIAN": [M_DASH, M_PTD, M_REQ, M_APP_PTD],
-    "REZA": [M_DASH, M_PAS, M_PTD, M_REQ, M_APP_PAS, M_APP_PTD],
-    "GILANG": [M_DASH, M_PAS, M_PTD, M_REQ, M_APP_PAS, M_APP_PTD],
-    "EMMA": [M_DASH, M_PAS, M_REQ, M_APP_PAS],
+ACCESS = {  # menu & kategori (PAS/PTD) yang boleh diakses tiap user
+    "SURYA": {"cats": CATEGORIES, "menus": FULL},
+    "SANI": {"cats": CATEGORIES, "menus": FULL},
+    "GILANG": {"cats": CATEGORIES, "menus": [M_DASH, M_PAS, M_PTD, M_REQ, M_APP_PAS, M_APP_PTD, M_NOTIF]},
+    "REZA": {"cats": CATEGORIES, "menus": [M_DASH, M_PAS, M_PTD, M_REQ, M_APP_PAS, M_APP_PTD, M_NOTIF]},
+    "LARAS": {"cats": ["PTD"], "menus": [M_DASH, M_PTD, M_REQ, M_APP_PTD]},
+    "FIAN": {"cats": ["PTD"], "menus": [M_DASH, M_PTD, M_REQ, M_APP_PTD]},
+    "EMMA": {"cats": ["PAS"], "menus": [M_DASH, M_PAS, M_REQ, M_APP_PAS]},
 }
 REVIEWERS = {"SURYA", "SANI", "REZA", "GILANG"}  # boleh ubah status request
 
@@ -122,10 +124,20 @@ h1 { font-weight:800 !important; letter-spacing:-.02em; }
 [data-testid="stButtonGroup"] { width:100%; }
 [data-testid="stButtonGroup"] button { border-radius:999px; font-weight:600; }
 
+/* kartu KPI dashboard: seluruh kartu bisa diklik */
+[class*="st-key-kpi_"] { position:relative; }
+[class*="st-key-kpib_"] { position:absolute !important; inset:0; z-index:3; }
+[class*="st-key-kpib_"] .stButton { height:100%; width:100%; }
+[class*="st-key-kpib_"] button { width:100%; height:100% !important; opacity:0; cursor:pointer; }
+[class*="st-key-kpi_"]:hover .kpi { border-color:var(--a1); box-shadow:0 14px 30px -16px rgba(79,70,229,.55); transform:translateY(-1px); }
+.kpi { transition:all .15s; }
+
 /* menu bawah: hanya di HP */
 .st-key-botnav { display:none; }
 @media (max-width:768px) {
   html { font-size:17px; }
+  .st-key-kpirow [data-testid="stHorizontalBlock"] { flex-wrap:wrap !important; gap:.6rem !important; }
+  .st-key-kpirow [data-testid="stColumn"] { flex:1 1 calc(50% - .6rem) !important; min-width:calc(50% - .6rem) !important; width:auto !important; }
   .stButton > button, .stLinkButton > a { min-height:48px; }
   [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"] { display:none !important; }
   .block-container { padding:.6rem .6rem 11rem !important; }
@@ -377,6 +389,11 @@ if not st.session_state.get("logged_in"):
     login_page()
 
 USER = st.session_state["user"]
+ME = ACCESS.get(USER)
+if not ME:  # user ada di secrets tapi belum diberi akses -> tolak
+    st.error("Akses akun ini belum diatur. Hubungi admin.")
+    st.stop()
+MY_CATS = ME["cats"]
 if msg := st.session_state.pop("flash", None):
     st.toast(msg, icon=":material/check_circle:")
 
@@ -395,7 +412,7 @@ def edit_dialog(rid: str) -> None:
         kat = st.selectbox("Kategori", CATEGORIES, index=CATEGORIES.index(r["Kategori"]) if r["Kategori"] in CATEGORIES else 0)
         judul = st.text_input("Judul / Tema", r["Judul Konten"])
         c1, c2 = st.columns(2)
-        plat = c1.selectbox("Platform", PLATFORMS, index=PLATFORMS.index(r["Platform"]) if r["Platform"] in PLATFORMS else 0)
+        plat = c1.selectbox("Platform", PLATFORMS, disabled=True, index=PLATFORMS.index(r["Platform"]) if r["Platform"] in PLATFORMS else 0)
         tipe = c1.multiselect("Tipe Konten", TIPE, default=[t for t in r["Tipe Konten"] if t in TIPE])
         tgl = c2.date_input("Tanggal Upload", dt.date())
         jam = c2.time_input("Jam Upload", dt.time())
@@ -484,14 +501,24 @@ def page_list(kat: str) -> None:
     q = c1.text_input("Cari judul", placeholder="Cari judul konten…", label_visibility="collapsed", key=f"q_{kat}")
     with c2.popover(":material/tune: Filter", use_container_width=True):
         fs = st.selectbox("Status", ["Semua"] + STATUSES, key=f"fs_{kat}")
-        fp = st.selectbox("Platform", ["Semua"] + PLATFORMS, key=f"fp_{kat}")
+        fa = st.selectbox("Approval", ["Semua", "Pending Approval", "Approved", "Rejected"], key=f"fa_{kat}")
+        fp = st.selectbox("Jenis konten", ["Semua"] + TIPE, key=f"fp_{kat}")
         ft = st.date_input("Tanggal", value=None, key=f"ft_{kat}")
+    active = [f"{n}: {v}" for n, v in (("Status", fs), ("Approval", fa), ("Jenis", fp)) if v != "Semua"]
+    if ft:
+        active.append(f"Tanggal: {ft:%d %b %Y}")
+    if active:
+        a1, a2 = st.columns([4, 1])
+        a1.caption(":material/filter_alt: Filter aktif — " + " · ".join(active))
+        a2.button(":material/close: Reset", key=f"rst_{kat}", on_click=reset_filters, args=(kat,))
     if q:
         df = df[df["Judul Konten"].str.contains(q, case=False, na=False)]
     if fs != "Semua":
         df = df[df["Status"] == fs]
+    if fa != "Semua":
+        df = df[df["Approval"] == fa]
     if fp != "Semua":
-        df = df[df["Platform"] == fp]
+        df = df[df["Tipe Konten"].map(lambda lst: fp in lst)]
     if ft:
         df = df[df["_dt"].dt.date == ft]
     if df.empty:
@@ -504,10 +531,10 @@ def page_list(kat: str) -> None:
 def page_add() -> None:
     header("Tambah Konten", "Jadwalkan konten baru lalu ajukan untuk approval.")
     with st.form("form_add", clear_on_submit=True):
-        kat = st.selectbox("Kategori", CATEGORIES)
+        kat = st.selectbox("Kategori", MY_CATS, disabled=len(MY_CATS) == 1)
         judul = st.text_input("Judul / Tema Konten")
         c1, c2 = st.columns(2)
-        plat = c1.selectbox("Platform Utama", PLATFORMS)
+        plat = c1.selectbox("Platform", PLATFORMS, disabled=True)
         tipe = c1.multiselect("Tipe Konten", TIPE)
         tgl = c2.date_input("Tanggal Upload", now_wib().date())
         jam = c2.time_input("Jam Upload", time(10, 0))
@@ -580,10 +607,10 @@ def page_request() -> None:
     tab_new, tab_list = st.tabs([":material/add_circle: Buat Request", ":material/list_alt: Rekapan"])
     with tab_new:
         with st.form("form_req", clear_on_submit=True):
-            kat = st.selectbox("Kategori", CATEGORIES)
+            kat = st.selectbox("Kategori", MY_CATS, disabled=len(MY_CATS) == 1)
             judul = st.text_input("Judul / Topik Usulan")
             c1, c2 = st.columns(2)
-            plat = c1.selectbox("Target Platform", PLATFORMS)
+            plat = c1.selectbox("Platform", PLATFORMS, disabled=True)
             tipe = c2.multiselect("Format Konten", TIPE)
             link = st.text_input("Link Referensi (opsional)")
             cat = st.text_area("Penjelasan detail ide", height=120)
@@ -597,8 +624,8 @@ def page_request() -> None:
                     if safe(lambda: REQUESTS.add(rec), "Usulan terkirim"):
                         st.rerun()
     with tab_list:
-        df = load_or_stop(REQUESTS)
-        fk = st.selectbox("Kategori", ["Semua"] + CATEGORIES, key="fk_req")
+        df = scoped(load_or_stop(REQUESTS))
+        fk = st.selectbox("Kategori", ["Semua"] + MY_CATS, key="fk_req")
         if fk != "Semua":
             df = df[df["Kategori"] == fk]
         if df.empty:
@@ -629,7 +656,7 @@ def page_request() -> None:
 
 def page_notif() -> None:
     header("Notifikasi & Riwayat", "Pantau konten yang akan tayang dalam 2 jam ke depan.")
-    df = load_or_stop(CONTENT)
+    df = scoped(load_or_stop(CONTENT))
     tab_n, tab_h = st.tabs([":material/notifications_active: Mendesak (≤ 2 jam)", ":material/history: Riwayat lengkap"])
     with tab_n:
         sch = df[(df["Status"] == "Scheduled") & (df["Approval"] == "Approved")].dropna(subset=["_dt"])
@@ -670,6 +697,42 @@ def page_wa() -> None:
 
 
 # ───────────────────────── Dashboard ─────────────────────────
+CAT_LIST = {"PAS": M_PAS, "PTD": M_PTD}
+CAT_APP = {"PAS": M_APP_PAS, "PTD": M_APP_PTD}
+
+
+def scoped(df: pd.DataFrame) -> pd.DataFrame:
+    """Batasi data hanya untuk kategori yang boleh diakses user ini."""
+    return df[df["Kategori"].isin(MY_CATS)]
+
+
+def reset_filters(kat: str) -> None:
+    st.session_state.update({f"q_{kat}": "", f"fs_{kat}": "Semua", f"fa_{kat}": "Semua",
+                             f"fp_{kat}": "Semua", f"ft_{kat}": None})
+
+
+def open_list(kat: str, **flt) -> None:
+    reset_filters(kat)
+    st.session_state.update({f"{k}_{kat}": v for k, v in flt.items()})
+    st.session_state["nav"], st.session_state["sub_Konten"] = "Konten", CAT_LIST[kat]
+
+
+def open_approval(kat: str) -> None:
+    st.session_state["nav"], st.session_state["sub_Approval"] = "Approval", CAT_APP[kat]
+
+
+def best_cat(df: pd.DataFrame, mask) -> str:
+    """Kategori dengan data terbanyak untuk filter tertentu (agar klik langsung ke yang ada isinya)."""
+    return max(MY_CATS, key=lambda c: int((mask & (df["Kategori"] == c)).sum()))
+
+
+def kpi_card(col, label: str, value, icon: str, key: str, fn, args=(), kwargs=None) -> None:
+    box = col.container(key=f"kpi_{key}")
+    box.markdown(f'<div class="kpi"><i class="kt">{ico(icon)}</i><div><b>{value}</b><span>{esc(label)}</span></div></div>',
+                 unsafe_allow_html=True)
+    box.button("Buka", key=f"kpib_{key}", on_click=fn, args=args, kwargs=kwargs or {})
+
+
 def bars(counts: dict) -> str:
     total = max(sum(counts.values()), 1)
     return "".join(
@@ -678,12 +741,27 @@ def bars(counts: dict) -> str:
 
 
 def page_dashboard() -> None:
-    header("Dashboard", f"Halo {USER.title()}, ini ringkasan konten tim hari ini.")
-    df = load_or_stop(CONTENT)
+    suffix = f" {MY_CATS[0]}" if len(MY_CATS) == 1 else ""
+    header(f"Dashboard{suffix}", f"Halo {USER.title()}, ini ringkasan konten{suffix or ' tim'} hari ini. Klik kartu untuk membukanya.")
+    df = scoped(load_or_stop(CONTENT))
     now = now_wib()
-    overdue = int(((df["Status"] == "Scheduled") & (df["_dt"] < now)).sum())
-    kpis([("Total konten", len(df), "list"), ("Menunggu approval", (df.Approval == "Pending Approval").sum(), "clock"),
-          ("Terjadwal", (df.Status == "Scheduled").sum(), "cal"), ("Sudah posted", (df.Status == "Posted").sum(), "check")])
+    everything = pd.Series(True, index=df.index)
+    pend = df["Approval"] == "Pending Approval"
+    sched, posted = df["Status"] == "Scheduled", df["Status"] == "Posted"
+
+    row = st.container(key="kpirow").columns(4)
+    kpi_card(row[0], "Total konten", len(df), "list", "total", open_list, (best_cat(df, everything),))
+    kc = best_cat(df, pend)  # menunggu approval -> halaman approval (kalau punya akses), kalau tidak -> daftar terfilter
+    if CAT_APP[kc] in ME["menus"]:
+        kpi_card(row[1], "Menunggu approval", int(pend.sum()), "clock", "pending", open_approval, (kc,))
+    else:
+        kpi_card(row[1], "Menunggu approval", int(pend.sum()), "clock", "pending", open_list, (kc,), {"fa": "Pending Approval"})
+    kc = best_cat(df, sched)
+    kpi_card(row[2], "Terjadwal", int(sched.sum()), "cal", "sched", open_list, (kc,), {"fs": "Scheduled"})
+    kc = best_cat(df, posted)
+    kpi_card(row[3], "Sudah posted", int(posted.sum()), "check", "posted", open_list, (kc,), {"fs": "Posted"})
+
+    overdue = int((sched & (df["_dt"] < now)).sum())
     if overdue:
         st.warning(f"{overdue} konten berstatus Scheduled sudah lewat jadwal dan belum diubah ke Posted.")
 
@@ -701,7 +779,7 @@ def page_dashboard() -> None:
             if int(cnt[CATEGORIES].to_numpy().sum()) == 0:
                 st.caption("Belum ada konten yang dijadwalkan dalam 14 hari ke depan.")
             else:
-                st.bar_chart(cnt[CATEGORIES], color=["#6366F1", "#C4B5FD"], height=230)
+                st.bar_chart(cnt[MY_CATS], color=["#6366F1", "#C4B5FD"][:len(MY_CATS)], height=230)
         with st.container(border=True):
             st.markdown("**Jadwal terdekat**")
             nxt = df[(df["Status"] != "Posted") & (df["_dt"] >= now)].sort_values("_dt").head(5)
@@ -710,7 +788,7 @@ def page_dashboard() -> None:
             rows = "".join(
                 f'<div class="up"><div class="dt"><b>{r["_dt"].day}</b><span>{BULAN[r["_dt"].month - 1]}</span></div>'
                 f'<div class="grow"><div class="c-title" style="margin:0">{esc(r["Judul Konten"])}</div>'
-                f'<div class="c-sub" style="margin:0">{esc(r["Platform"])} · {r["_dt"]:%H:%M} · {esc(r["Kategori"])}</div></div>'
+                f'<div class="c-sub" style="margin:0">{esc(", ".join(r["Tipe Konten"]) or "-")} · {r["_dt"]:%H:%M} · {esc(r["Kategori"])}</div></div>'
                 f'{badge(r["Approval"])}</div>' for _, r in nxt.iterrows())
             st.markdown(rows, unsafe_allow_html=True)
     with right:
@@ -718,11 +796,13 @@ def page_dashboard() -> None:
             st.markdown("**Status konten**")
             st.markdown(bars({s_: int((df.Status == s_).sum()) for s_ in STATUSES}), unsafe_allow_html=True)
         with st.container(border=True):
-            st.markdown("**Per platform**")
-            st.markdown(bars({p_: int((df.Platform == p_).sum()) for p_ in PLATFORMS}), unsafe_allow_html=True)
-        with st.container(border=True):
-            st.markdown("**Per kategori**")
-            st.markdown(bars({k: int((df.Kategori == k).sum()) for k in CATEGORIES}), unsafe_allow_html=True)
+            st.markdown("**Instagram · jenis konten**")
+            st.markdown(bars({t: int(df["Tipe Konten"].map(lambda lst, t=t: t in lst).sum()) for t in TIPE}),
+                        unsafe_allow_html=True)
+        if len(MY_CATS) > 1:
+            with st.container(border=True):
+                st.markdown("**Per kategori**")
+                st.markdown(bars({k: int((df.Kategori == k).sum()) for k in MY_CATS}), unsafe_allow_html=True)
     with st.container(border=True):
         st.caption(f":material/person: Masuk sebagai **{USER}**")
         if st.button(":material/logout: Keluar", key="logout_dash"):
@@ -748,7 +828,7 @@ PAGES = {
     M_APP_PAS: lambda: page_approval("PAS"), M_APP_PTD: lambda: page_approval("PTD"),
     M_NOTIF: page_notif, M_WA: page_wa,
 }
-allowed = set(ROLE_MENUS.get(USER, FULL))  # sesuai hak akses user
+allowed = set(ME["menus"])  # sesuai hak akses user
 NAV = {g: [m for m in pages if m in allowed] for g, _, pages in GROUPS}
 NAV = {g: pages for g, pages in NAV.items() if pages}
 GICON = {g: icon for g, icon, _ in GROUPS}
@@ -790,7 +870,8 @@ for col, g in zip(bottom.columns(len(GROUP_NAMES)), GROUP_NAMES):
 
 pages = NAV[current]
 if len(pages) > 1:  # grup berisi 2 halaman -> pilihan muncul di atas halaman
-    pick = st.segmented_control("Halaman", pages, default=pages[0], key=f"sub_{current}",
+    st.session_state.setdefault(f"sub_{current}", pages[0])
+    pick = st.segmented_control("Halaman", pages, key=f"sub_{current}",
                                 format_func=SUBLABEL.get, label_visibility="collapsed")
     page = pick or pages[0]
 else:
