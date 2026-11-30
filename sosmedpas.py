@@ -72,11 +72,16 @@ h1 { font-weight:800 !important; letter-spacing:-.02em; }
 .st-key-sidenav button { justify-content:flex-start !important; border:0 !important; background:transparent !important;
   color:#475569 !important; min-height:58px; border-radius:16px !important; padding:0 18px !important; box-shadow:none !important; }
 .st-key-sidenav button[kind="primary"], .st-key-sidenav button[data-testid="stBaseButton-primary"] {
-  background:#EEF1FF !important; color:var(--a1) !important; font-weight:700; }
+  background:transparent !important; color:var(--a1) !important; font-weight:700; }
 .st-key-sidenav button > div { justify-content:flex-start !important; width:100%; }
 .st-key-sidenav button p { display:flex; align-items:center; gap:14px; font-size:1.12rem; font-weight:600; margin:0; }
 .st-key-sidenav [data-testid="stIconMaterial"] { font-size:1.6rem !important; }
-.st-key-sidenav .stButton { margin-bottom:4px; }
+.st-key-sidenav .stButton { margin:0; }
+.st-key-sidenav { position:relative; gap:4px !important; --i:0; }
+.st-key-sidenav::before { content:""; position:absolute; left:0; right:0; top:calc(var(--i) * 62px); height:58px;
+  background:#EEF1FF; border-radius:16px; transition:top .45s cubic-bezier(.34,1.4,.64,1); }
+.st-key-sidenav > * { position:relative; z-index:1; }
+.st-key-sidenav button { transition:color .25s; }
 @media (min-width:769px) { section[data-testid="stSidebar"] { width:300px !important; min-width:300px !important; } }
 [data-testid="stSidebar"] h3 { font-size:1.45rem; font-weight:800; margin-bottom:2px; }
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"] { font-size:.92rem; margin-bottom:12px; }
@@ -132,6 +137,19 @@ h1 { font-weight:800 !important; letter-spacing:-.02em; }
 [class*="st-key-kpi_"]:hover .kpi { border-color:var(--a1); box-shadow:0 14px 30px -16px rgba(79,70,229,.55); transform:translateY(-1px); }
 .kpi { transition:all .15s; }
 
+/* animasi geser ala iPhone + terasa lebih cepat */
+@keyframes pgR0 { from { opacity:0; transform:translateX(38px); } to { opacity:1; transform:none; } }
+@keyframes pgR1 { from { opacity:0; transform:translateX(38px); } to { opacity:1; transform:none; } }
+@keyframes pgL0 { from { opacity:0; transform:translateX(-38px); } to { opacity:1; transform:none; } }
+@keyframes pgL1 { from { opacity:0; transform:translateX(-38px); } to { opacity:1; transform:none; } }
+[data-testid="stMainBlockContainer"] { overflow-x:clip; }
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > *:not([class*="st-key-botnav"]) {
+  animation-duration:.42s; animation-timing-function:cubic-bezier(.22,1,.36,1); animation-fill-mode:backwards; }
+[data-stale="true"] { opacity:1 !important; transition:none !important; }
+[data-testid="stStatusWidget"] { display:none !important; }
+[data-testid="stElementContainer"]:has(style) { display:none; }
+@media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
+
 /* menu bawah: hanya di HP */
 .st-key-botnav { display:none; }
 @media (max-width:768px) {
@@ -142,18 +160,29 @@ h1 { font-weight:800 !important; letter-spacing:-.02em; }
   [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"] { display:none !important; }
   .block-container { padding:.6rem .6rem 11rem !important; }
   .hero { padding:18px 18px; } .hero h1 { font-size:1.4rem !important; }
-  .st-key-botnav { display:block; position:fixed; left:0; right:0; bottom:0; z-index:999; background:#fff;
-    border-top:2px solid var(--ln); padding:8px 8px calc(58px + env(safe-area-inset-bottom)) 8px;
-    box-shadow:0 -10px 26px -14px rgba(30,41,90,.35); }
-  .st-key-botnav [data-testid="stHorizontalBlock"] { flex-wrap:nowrap !important; gap:4px !important; }
+  .st-key-botnav { display:block; position:fixed; left:14px; right:14px; bottom:calc(60px + env(safe-area-inset-bottom));
+    z-index:999; --n:5; --i:0; padding:6px; border-radius:999px;
+    background:rgba(255,255,255,.62); -webkit-backdrop-filter:blur(26px) saturate(190%); backdrop-filter:blur(26px) saturate(190%);
+    border:1px solid rgba(255,255,255,.9);
+    box-shadow:0 12px 34px -10px rgba(30,41,90,.38), inset 0 1px 0 rgba(255,255,255,.9); }
+  .st-key-botnav::before { content:""; position:absolute; top:6px; bottom:6px; border-radius:999px;
+    width:calc((100% - 12px) / var(--n));
+    left:calc(6px + var(--i) * ((100% - 12px) / var(--n)));
+    background:rgba(99,102,241,.16);
+    transition:left .5s cubic-bezier(.34,1.5,.64,1), transform .25s cubic-bezier(.34,1.5,.64,1), background .25s; }
+  .st-key-botnav:has(button:active)::before { transform:scale(1.16,1.14); background:rgba(99,102,241,.28); }
+  .st-key-botnav > * { position:relative; z-index:1; }
+  .st-key-botnav button { transition:color .25s, transform .2s cubic-bezier(.34,1.5,.64,1); }
+  .st-key-botnav button:active { transform:scale(.88); }
+  .st-key-botnav [data-testid="stHorizontalBlock"] { flex-wrap:nowrap !important; gap:0 !important; }
   .st-key-botnav [data-testid="stColumn"] { min-width:0 !important; flex:1 1 0 !important; width:auto !important; }
   .st-key-botnav button { border:0 !important; background:transparent !important; color:var(--mu) !important;
-    min-height:70px; padding:6px 0 !important; border-radius:16px; box-shadow:none !important; }
-  .st-key-botnav button p { display:flex; flex-direction:column; align-items:center; gap:4px; font-size:.84rem;
+    min-height:58px; padding:4px 0 !important; border-radius:999px; box-shadow:none !important; }
+  .st-key-botnav button p { display:flex; flex-direction:column; align-items:center; gap:2px; font-size:.68rem;
     font-weight:600; margin:0; line-height:1.1; }
-  .st-key-botnav [data-testid="stIconMaterial"] { font-size:2.15rem !important; }
+  .st-key-botnav [data-testid="stIconMaterial"] { font-size:1.75rem !important; }
   .st-key-botnav button[kind="primary"], .st-key-botnav button[data-testid="stBaseButton-primary"] {
-    background:#EEF1FF !important; color:var(--a1) !important; }
+    background:transparent !important; color:var(--a1) !important; }
   /* baris tombol tetap rapi di HP */
   [class*="st-key-act_"] [data-testid="stHorizontalBlock"] { flex-wrap:wrap !important; gap:.5rem !important; }
   [class*="st-key-row_"] [data-testid="stHorizontalBlock"], .st-key-filt_row [data-testid="stHorizontalBlock"] { flex-wrap:nowrap !important; gap:.5rem !important; }
@@ -883,4 +912,16 @@ if len(pages) > 1:  # grup berisi 2 halaman -> pilihan muncul di atas halaman
     page = pick or pages[0]
 else:
     page = pages[0]
+# arah & nama animasi: ganti nama keyframes agar animasi mulai ulang hanya saat pindah halaman
+gi = GROUP_NAMES.index(current)
+pos = gi * 10 + pages.index(page)
+last = st.session_state.get("_pos")
+if last is None or pos != last:
+    n = st.session_state.get("_anim_n", 0) + 1
+    st.session_state.update(_pos=pos, _anim_n=n, _anim_name=f"pg{'L' if (last is not None and pos < last) else 'R'}{n % 2}")
+st.markdown(
+    "<style>[data-testid='stMainBlockContainer'] > [data-testid='stVerticalBlock'] > *:not([class*='st-key-botnav'])"
+    f"{{animation-name:{st.session_state['_anim_name']}}}"
+    f".st-key-botnav{{--n:{len(GROUP_NAMES)};--i:{gi}}}.st-key-sidenav{{--i:{gi}}}</style>",
+    unsafe_allow_html=True)
 PAGES[page]()
