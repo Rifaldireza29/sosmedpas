@@ -209,6 +209,7 @@ def get_spreadsheet():
     return gspread.authorize(creds).open(SHEET_NAME)
 
 
+@st.cache_resource(show_spinner=False)
 def get_ws(name: str):
     ss = get_spreadsheet()
     if name == "main":
@@ -221,10 +222,28 @@ def get_ws(name: str):
         return ws
 
 
-@st.cache_data(ttl=30, show_spinner=False)
 def fetch(name: str) -> list[dict]:
     # numericise_ignore: ID & nomor tidak berubah jadi angka
     return get_ws(name).get_all_records(numericise_ignore=["all"])
+
+
+@st.cache_data(ttl=120, show_spinner=False)
+def build_df(ws_name: str, cols: tuple) -> pd.DataFrame:
+    """Baca sheet + rapikan data. Di-cache 2 menit & dibersihkan otomatis setiap ada simpan/ubah/hapus,
+    sehingga pindah halaman tidak memanggil Google Sheets lagi."""
+    df = pd.DataFrame(fetch(ws_name))
+    for c in cols:
+        if c not in df:
+            df[c] = ""
+    df = df[list(cols)].fillna("").astype(str)
+    df["Tipe Konten"] = df["Tipe Konten"].map(lambda t: [x.strip() for x in t.split(",") if x.strip()])
+    if "Jadwal Upload" in df:
+        df["Kategori"] = df["Kategori"].replace("", "PAS")
+        df["Status"] = df["Status"].replace("", "Draft")
+        df["Approval"] = df["Approval"].replace("", "Pending Approval")
+        df["Approved By"] = df["Approved By"].replace("", "-")
+        df["_dt"] = pd.to_datetime(df["Jadwal Upload"], format=DT_FMT, errors="coerce")
+    return df
 
 
 class Table:
@@ -234,19 +253,7 @@ class Table:
         self.ws_name, self.cols = ws_name, cols
 
     def load(self) -> pd.DataFrame:
-        df = pd.DataFrame(fetch(self.ws_name))
-        for c in self.cols:
-            if c not in df:
-                df[c] = ""
-        df = df[self.cols].fillna("").astype(str)
-        df["Tipe Konten"] = df["Tipe Konten"].map(lambda s: [t.strip() for t in s.split(",") if t.strip()])
-        if "Jadwal Upload" in df:
-            df["Kategori"] = df["Kategori"].replace("", "PAS")
-            df["Status"] = df["Status"].replace("", "Draft")
-            df["Approval"] = df["Approval"].replace("", "Pending Approval")
-            df["Approved By"] = df["Approved By"].replace("", "-")
-            df["_dt"] = pd.to_datetime(df["Jadwal Upload"], format=DT_FMT, errors="coerce")
-        return df
+        return build_df(self.ws_name, tuple(self.cols))
 
     @staticmethod
     def _ser(v) -> str:
@@ -270,7 +277,7 @@ class Table:
         ws = get_ws(self.ws_name)
         header = self._header(ws, rec.keys())
         ws.append_row([self._ser(rec.get(h, "")) for h in header], value_input_option="RAW")
-        fetch.clear()
+        build_df.clear()
 
     def update(self, rid: str, changes: dict) -> None:
         ws = get_ws(self.ws_name)
@@ -281,12 +288,12 @@ class Table:
              for k, v in changes.items()],
             value_input_option="RAW",
         )
-        fetch.clear()
+        build_df.clear()
 
     def delete(self, rid: str) -> None:
         ws = get_ws(self.ws_name)
         ws.delete_rows(self._row_no(ws, rid))
-        fetch.clear()
+        build_df.clear()
 
 
 CONTENT = Table("main", CONTENT_COLS)
@@ -311,7 +318,7 @@ def load_or_stop(table: Table) -> pd.DataFrame:
     except Exception as e:  # noqa: BLE001
         st.error(f"Tidak bisa membaca Google Sheets: {e}")
         if st.button(":material/refresh: Coba lagi"):
-            fetch.clear()
+            build_df.clear()
             st.rerun()
         st.stop()
 
@@ -484,7 +491,7 @@ def header(title: str, sub: str = "") -> None:
 
 def refresh_button(key: str) -> None:
     if st.button(":material/refresh: Refresh data", key=key):
-        fetch.clear()
+        build_df.clear()
         st.rerun()
 
 
