@@ -11,7 +11,7 @@ import pandas as pd
 import streamlit as st
 from google.oauth2.service_account import Credentials
 
-st.set_page_config(page_title="Sosmed Planner · PAS & PTD", page_icon=":material/calendar_month:", layout="wide")
+st.set_page_config(page_title="Sosmed Planner · PAS & PTD", page_icon=":material/calendar_month:", layout="wide", initial_sidebar_state="expanded")
 
 # ───────────────────────── Konfigurasi ─────────────────────────
 SHEET_NAME = "Content Database Sosmed"
@@ -55,7 +55,7 @@ st.markdown("""
 html, body, [class*="css"], .stMarkdown { font-family:'Plus Jakarta Sans',sans-serif; }
 .stApp { background: radial-gradient(900px 420px at 100% -8%, #E6E4FF 0%, transparent 60%), #F4F6FB; }
 [data-testid="stToolbar"], [data-testid="stDecoration"], footer { display:none !important; }
-header[data-testid="stHeader"] { background:transparent; }
+header[data-testid="stHeader"] { background:transparent; pointer-events:none; }
 .block-container { max-width:1100px; padding:1rem 1rem 4rem; }
 h1 { font-weight:800 !important; letter-spacing:-.02em; }
 [data-testid="stVerticalBlockBorderWrapper"] { border-radius:var(--r) !important; background:var(--sf);
@@ -82,7 +82,11 @@ h1 { font-weight:800 !important; letter-spacing:-.02em; }
   background:#EEF1FF; border-radius:16px; transition:top .45s cubic-bezier(.34,1.4,.64,1); }
 .st-key-sidenav > * { position:relative; z-index:1; }
 .st-key-sidenav button { transition:color .25s; }
-@media (min-width:769px) { section[data-testid="stSidebar"] { width:300px !important; min-width:300px !important; } }
+@media (min-width:769px) {
+  section[data-testid="stSidebar"] { width:300px !important; min-width:300px !important; margin-left:0 !important;
+    transform:none !important; visibility:visible !important; }
+  [data-testid="stSidebarCollapseButton"], [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"] { display:none !important; }
+}
 [data-testid="stSidebar"] h3 { font-size:1.45rem; font-weight:800; margin-bottom:2px; }
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"] { font-size:.92rem; margin-bottom:12px; }
 
@@ -126,8 +130,12 @@ h1 { font-weight:800 !important; letter-spacing:-.02em; }
 .grow { flex:1; min-width:0; }
 
 [class*="st-key-act_"] [data-testid="stPopover"] button { color:#E11D48; }
-[data-testid="stButtonGroup"] { width:100%; }
-[data-testid="stButtonGroup"] button { border-radius:999px; font-weight:600; }
+[data-testid="stButtonGroup"] button { border-radius:999px !important; font-weight:600; min-height:44px; padding:0 22px; border:1.5px solid var(--ln); }
+[data-testid="stButtonGroup"] button[data-testid="stBaseButton-segmented_controlActive"],
+[data-testid="stButtonGroup"] button[aria-checked="true"], [data-testid="stButtonGroup"] button[aria-pressed="true"] {
+  background:#EEF1FF !important; color:var(--a1) !important; border-color:var(--a1) !important; }
+.stLinkButton > a[kind="primary"], .stLinkButton > a[data-testid="stBaseLinkButton-primary"] {
+  background:var(--a1) !important; border-color:var(--a1) !important; color:#fff !important; }
 
 /* kartu KPI dashboard: seluruh kartu bisa diklik */
 [class*="st-key-kpi_"] { position:relative; }
