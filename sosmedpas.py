@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hmac
 import html
+import re
 import urllib.parse
 from datetime import datetime, time, timedelta, timezone
 
@@ -158,13 +159,21 @@ h1 { font-weight:800 !important; letter-spacing:-.02em; }
 [data-testid="stElementContainer"]:has(style) { display:none; }
 @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
 
+/* tombol / daftar lampiran */
+a.lnkbtn { display:flex; align-items:center; justify-content:center; gap:6px; min-height:42px; border-radius:14px; font-weight:600;
+  background:var(--a1); color:#fff !important; text-decoration:none !important; border:1.5px solid var(--a1); }
+a.lnkbtn:hover { filter:brightness(1.08); } a.lnkbtn .ico { margin:0; }
+a.lnkrow { display:flex; align-items:center; gap:8px; padding:10px 12px; border-radius:12px; background:#F1F4FB; color:#334155 !important;
+  text-decoration:none !important; font-weight:500; margin-bottom:6px; word-break:break-all; }
+a.lnkrow:hover { background:#EEF1FF; color:var(--a1) !important; } a.lnkrow .ico { margin:0; flex:none; }
+
 /* menu bawah: hanya di HP */
 .st-key-botnav { display:none; }
 @media (max-width:768px) {
   html { font-size:17px; }
   .st-key-kpirow [data-testid="stHorizontalBlock"] { flex-wrap:wrap !important; gap:.6rem !important; }
   .st-key-kpirow [data-testid="stColumn"] { flex:1 1 calc(50% - .6rem) !important; min-width:calc(50% - .6rem) !important; width:auto !important; }
-  .stButton > button, .stLinkButton > a { min-height:48px; }
+  .stButton > button, .stLinkButton > a, a.lnkbtn { min-height:48px; }
   [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"] { display:none !important; }
   .block-container { padding:.6rem .6rem 11rem !important; }
   .hero { padding:18px 18px; } .hero h1 { font-size:1.4rem !important; }
@@ -211,6 +220,7 @@ _ICONS = {
     "check": '<path d="M20 6 9 17l-5-5"/>',
     "list": '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
     "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    "clip": '<path d="M21.4 11.1 12.2 20.3a5.5 5.5 0 0 1-7.8-7.8l9.2-9.2a3.7 3.7 0 0 1 5.2 5.2l-9.2 9.2a1.8 1.8 0 0 1-2.6-2.6l8.5-8.5"/>',
     "alert": '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
 }
 
@@ -390,6 +400,34 @@ def valid_url(u: str) -> bool:
     return u.startswith(("http://", "https://"))
 
 
+# ───────────────────────── Lampiran: link apa pun ─────────────────────────
+LINK_LABEL = "Link (Drive, Canva, YouTube, atau link apa pun; boleh lebih dari satu, pisahkan dengan baris baru)"
+URL_RE = re.compile(r"https?://[^\s<>\"']+")
+
+
+def links_of(text: str) -> list[str]:
+    return URL_RE.findall(text or "")
+
+
+def attachments(r: pd.Series, link_col: str) -> list[tuple[str, str]]:
+    return [(urllib.parse.urlparse(u).netloc.replace("www.", "") or f"Link {i}", u)
+            for i, u in enumerate(links_of(r[link_col]), 1)]
+
+
+def attach_ui(host, r: pd.Series, link_col: str) -> None:
+    """Satu link -> tombol 'Buka'. Lebih dari satu -> tombol 'Link (n)' berisi daftarnya."""
+    items = attachments(r, link_col)
+    if not items:
+        return
+    if len(items) == 1:
+        host.markdown(f'<a class="lnkbtn" href="{esc(items[0][1])}" target="_blank" rel="noopener noreferrer">'
+                      f'{ico("clip")}Buka</a>', unsafe_allow_html=True)
+        return
+    with host.popover(f":material/attach_file: Link ({len(items)})", use_container_width=True):
+        st.markdown("".join(f'<a class="lnkrow" href="{esc(u)}" target="_blank" rel="noopener noreferrer">'
+                            f'{ico("clip")}{esc(n)}</a>' for n, u in items), unsafe_allow_html=True)
+
+
 def fmt_dt(dt, raw: str) -> str:
     return dt.strftime("%d %b %Y · %H:%M") if pd.notna(dt) else raw
 
@@ -460,7 +498,7 @@ def edit_dialog(rid: str) -> None:
         tipe = c1.multiselect("Tipe Konten", TIPE, default=[t for t in r["Tipe Konten"] if t in TIPE])
         tgl = c2.date_input("Tanggal Upload", dt.date())
         jam = c2.time_input("Jam Upload", dt.time())
-        link = st.text_input("Link Google Drive", r["Link Google Drive"])
+        link = st.text_area(LINK_LABEL, r["Link Google Drive"], height=90)
         stat = st.selectbox("Status", STATUSES, index=STATUSES.index(r["Status"]) if r["Status"] in STATUSES else 0)
         cat = st.text_area("Catatan / Copywriting", r["Catatan"], height=150)
         s, b = st.columns(2)
@@ -469,10 +507,12 @@ def edit_dialog(rid: str) -> None:
         if s.form_submit_button(":material/save: Simpan", type="primary", use_container_width=True):
             if not judul.strip():
                 st.warning("Judul tidak boleh kosong.")
+            elif not links_of(link):
+                st.warning("Isi minimal satu link (diawali https://).")
             elif safe(lambda: CONTENT.update(rid, {
                 "Kategori": kat, "Judul Konten": judul.strip(), "Platform": plat, "Tipe Konten": tipe,
-                "Jadwal Upload": datetime.combine(tgl, jam).strftime(DT_FMT), "Link Google Drive": link.strip(),
-                "Status": stat, "Catatan": cat}), "Konten diperbarui"):
+                "Jadwal Upload": datetime.combine(tgl, jam).strftime(DT_FMT),
+                "Link Google Drive": "\n".join(links_of(link)), "Status": stat, "Catatan": cat}), "Konten diperbarui"):
                 st.rerun()
 
 
@@ -498,8 +538,7 @@ def content_card(r: pd.Series) -> None:
         skey = f"status_{rid}_{r['Status']}"
         a.selectbox("Status", STATUSES, index=STATUSES.index(r["Status"]) if r["Status"] in STATUSES else 0,
                     key=skey, on_change=on_status_change, args=(rid, skey), label_visibility="collapsed")
-        if valid_url(r["Link Google Drive"]):
-            b.link_button(":material/folder_open: Drive", r["Link Google Drive"], type="primary", use_container_width=True)
+        attach_ui(b, r, "Link Google Drive")
         if c.button(":material/edit: Edit", key=f"edit_{rid}", use_container_width=True):
             edit_dialog(rid)
         with d.popover(":material/delete: Hapus", use_container_width=True):
@@ -582,17 +621,17 @@ def page_add() -> None:
         tipe = c1.multiselect("Tipe Konten", TIPE)
         tgl = c2.date_input("Tanggal Upload", now_wib().date())
         jam = c2.time_input("Jam Upload", time(10, 0))
-        link = st.text_input("Link Google Drive (aset foto/video/caption)")
+        link = st.text_area(LINK_LABEL, height=90)
         stat = st.selectbox("Status Awal", ["Draft", "Scheduled"], help="Semua konten baru otomatis menunggu approval.")
         cat = st.text_area("Catatan / Copywriting", height=140)
         if st.form_submit_button(":material/save: Simpan Jadwal", type="primary", use_container_width=True):
-            if not (judul.strip() and tipe and valid_url(link.strip())):
-                st.warning("Isi judul, pilih minimal satu tipe, dan masukkan link Drive yang valid (https://…).")
+            if not (judul.strip() and tipe and links_of(link)):
+                st.warning("Isi judul, pilih minimal satu tipe, dan isi minimal satu link (diawali https://).")
             else:
                 rec = {"ID": new_id(), "Kategori": kat, "Judul Konten": judul.strip(), "Platform": plat,
                        "Tipe Konten": tipe, "Jadwal Upload": datetime.combine(tgl, jam).strftime(DT_FMT),
-                       "Link Google Drive": link.strip(), "Status": stat, "Approval": "Pending Approval",
-                       "Approved By": "-", "Catatan": cat}
+                       "Link Google Drive": "\n".join(links_of(link)), "Status": stat,
+                       "Approval": "Pending Approval", "Approved By": "-", "Catatan": cat}
                 if safe(lambda: CONTENT.add(rec)):
                     st.success(f"Tersimpan! Konten **{kat}** menunggu approval.")
 
@@ -606,7 +645,7 @@ def wa_box(r: pd.Series, kat: str, key: str) -> None:
     phone = st.text_input("Nomor WhatsApp (62…)", book[to], key=f"ph_{key}")
     msg = (f"Halo *{to}*, mohon approval konten sosmed [{kat}]:\n\n📌 *{r['Judul Konten']}*\n"
            f"📱 {r['Platform']} ({', '.join(r['Tipe Konten'])})\n🕒 {r['Jadwal Upload']} WIB ({countdown(r['_dt'])})\n"
-           f"🔗 {r['Link Google Drive']}\n\nTerima kasih!")
+           f"🔗 {(links_of(r['Link Google Drive']) or ['(lampiran ada di aplikasi)'])[0]}\n\nTerima kasih!")
     st.link_button(":material/chat: Kirim via WhatsApp", wa_url(phone, msg), use_container_width=True)
 
 
@@ -631,8 +670,7 @@ def page_approval(kat: str) -> None:
                 with st.expander(":material/description: Catatan"):
                     st.code(r["Catatan"], language=None, wrap_lines=True)
             a, b, c = st.container(key=f"row_{rid}").columns(3)
-            if valid_url(r["Link Google Drive"]):
-                a.link_button(":material/folder_open: Buka Aset", r["Link Google Drive"], use_container_width=True)
+            attach_ui(a, r, "Link Google Drive")
             if b.button(":material/task_alt: Setujui", key=f"ok_{rid}", type="primary", use_container_width=True):
                 if safe(lambda: CONTENT.update(rid, {"Approval": "Approved", "Approved By": USER}), f"Disetujui oleh {USER}"):
                     st.rerun()
@@ -656,14 +694,14 @@ def page_request() -> None:
             c1, c2 = st.columns(2)
             plat = c1.selectbox("Platform", PLATFORMS, disabled=True)
             tipe = c2.multiselect("Format Konten", TIPE)
-            link = st.text_input("Link Referensi (opsional)")
+            link = st.text_area("Link referensi (opsional; link apa pun, boleh lebih dari satu)", height=80)
             cat = st.text_area("Penjelasan detail ide", height=120)
             if st.form_submit_button(":material/send: Kirim Usulan", type="primary", use_container_width=True):
                 if not (judul.strip() and tipe):
                     st.warning("Isi judul dan pilih minimal satu format.")
                 else:
                     rec = {"ID": new_id(), "Kategori": kat, "Judul Request": judul.strip(), "Platform": plat,
-                           "Tipe Konten": tipe, "Pengaju": USER, "Link Referensi": link.strip() or "-",
+                           "Tipe Konten": tipe, "Pengaju": USER, "Link Referensi": "\n".join(links_of(link)) or "-",
                            "Status Request": "Menunggu Review", "Catatan": cat}
                     if safe(lambda: REQUESTS.add(rec), "Usulan terkirim"):
                         st.rerun()
@@ -689,8 +727,7 @@ def page_request() -> None:
                     idx = REQ_STATUSES.index(r["Status Request"]) if r["Status Request"] in REQ_STATUSES else 0
                     a.selectbox("Status", REQ_STATUSES, index=idx, key=skey, label_visibility="collapsed",
                                 on_change=lambda i=rid, k=skey: safe(lambda: REQUESTS.update(i, {"Status Request": st.session_state[k]}), "Status request diperbarui"))
-                if valid_url(r["Link Referensi"]):
-                    b.link_button(":material/link: Referensi", r["Link Referensi"], use_container_width=True)
+                attach_ui(b, r, "Link Referensi")
                 if USER in REVIEWERS or r["Pengaju"] == USER:
                     with c.popover(":material/delete:", use_container_width=True):
                         if st.button("Ya, hapus", key=f"dr_{rid}", type="primary"):
@@ -714,8 +751,7 @@ def page_notif() -> None:
                     f'<div class="c-title">{ico("alert")} [{esc(r["Kategori"])}] {esc(r["Judul Konten"])}</div>'
                     f'<div class="c-sub">{ico("app")}{esc(r["Platform"])} · {esc(", ".join(r["Tipe Konten"]))}<br>'
                     f'{ico("cal")}{esc(r["Jadwal Upload"])} WIB · {countdown(r["_dt"])}</div>', unsafe_allow_html=True)
-                if valid_url(r["Link Google Drive"]):
-                    st.link_button(":material/folder_open: Buka Aset", r["Link Google Drive"])
+                attach_ui(st, r, "Link Google Drive")
     with tab_h:
         ft = st.date_input("Filter tanggal", value=None, key="fh")
         h = df[df["_dt"].dt.date == ft] if ft else df
